@@ -1,0 +1,2413 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="apple-mobile-web-app-title" content="Galoppen">
+<link rel="icon" type="image/png" sizes="32x32" href="ikon-32.png">
+<link rel="apple-touch-icon" href="ikon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Graabein-galoppen</title>
+<meta name="claude:search" content="Graabein-galoppen er et mobilspill i liggende format: en grå ulv galopperer nedover en bratt fjellside, hopper når man drar fingeren opp og sklir når man drar den ned. Man samler ting som hører til skjeggoljene, hopper over steiner, jakter på Graabein-medaljer som gir fart og dobbel poeng, og fanger en skjeggete mann for ekstra tid. Med musikk og lydeffekter, og en juleutgave med snø, nordlys, julenisse og bjeller. Ligner på løpespill som Ski Safari.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&family=Open+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--or:#e7721b;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;background:#0a0a0a;color:#fff;font-family:"Open Sans",system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+canvas#game{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:1}
+button{font-family:Montserrat,system-ui,sans-serif;font-weight:500;font-size:11px;letter-spacing:2px;text-transform:uppercase;height:40px;padding:0 24px;border:1px solid var(--or);background:var(--or);color:#000;border-radius:2px;cursor:pointer}
+@media (hover:hover){button.pri:hover{background:transparent;color:var(--or)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<style>
+#hud{position:fixed;top:0;left:0;width:calc(100vw / .85);transform:scale(.85);transform-origin:0 0;display:flex;align-items:flex-start;gap:20px;padding:calc(8px + var(--st)) calc(12px + var(--sr)) 0 calc(14px + var(--sl));z-index:3;pointer-events:none;font-family:Montserrat,system-ui,sans-serif}
+#hud .blk span{display:block;font-size:10px;font-weight:500;letter-spacing:2px;text-transform:uppercase;color:#e4e5e7;text-shadow:0 1px 3px #000}
+#hud .blk b{display:block;font-size:24px;font-weight:800;line-height:1.05;text-shadow:0 2px 6px rgba(0,0,0,.7)}
+#hud #mult{color:var(--or)}
+#hud #mult.gull{color:#f2c14e;text-shadow:0 0 12px rgba(242,193,78,.9),0 2px 6px rgba(0,0,0,.7)}
+#hud .sp{flex:1}
+#hud .r{text-align:right}
+@keyframes tidPluss{0%{transform:scale(1)}25%{transform:scale(1.6);color:#f2c14e}60%{color:#f2c14e}100%{transform:scale(1)}}
+body.meny #hud .blk,body.meny #mal{opacity:0}
+#mal .mt{min-width:150px}
+#mal{display:flex;align-items:center;gap:8px;padding:3px 10px 3px 3px;background:rgba(10,10,10,.62);border:2px solid #e5e5e7;border-radius:2px;transition:border-color .4s}
+#mal.ny{animation:malPop .6s ease}
+@keyframes malPop{0%{transform:scale(1)}35%{transform:scale(1.15)}100%{transform:scale(1)}}
+#malIcon{width:46px;height:46px;flex:none}
+#mal .mt span{display:block;font-size:10px;font-weight:500;letter-spacing:2px;text-transform:uppercase;color:#e4e5e7}
+#mal .mt b{display:block;font-size:16px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;line-height:1.1;white-space:nowrap}
+#mal .mt i{display:block;font-style:normal;font-size:12px;font-weight:700;color:#e4e5e7}
+#fs,#hud .lydknapp{pointer-events:auto;width:40px;height:40px;padding:0;background:rgba(10,10,10,.55);border:1px solid rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center}
+#hud .knp{display:flex;gap:8px}
+.lydknapp .x{display:none}.lydknapp.av .x{display:inline}.lydknapp.av .b{display:none}
+.card .knapper{display:flex;justify-content:center;gap:10px}
+.card button.sek{background:transparent;color:var(--or)}
+.card.bred{max-width:920px}
+.card.bred h1{font-size:clamp(22px,4vw,34px)}
+.card.bred p.poeng{margin:0 auto 8px}
+.card.bred p.poeng b{font-size:34px}
+.slutt .tl li{padding:1px 4px}
+.slutt{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start;margin-bottom:10px}
+.slutt .legend{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 6px;margin:2px 0 8px}
+.slutt .legend div{width:auto}
+.slutt img.logo{height:50px;margin-bottom:6px}
+.slutt p.godjul{margin:0 auto 10px;font-size:15px}
+.slutt .knapper{flex-wrap:wrap}
+@media (max-width:640px){.slutt{grid-template-columns:minmax(0,1fr)}}
+.tl{max-width:420px;margin:6px auto 12px;background:rgba(10,10,10,.6);border:1px solid rgba(255,255,255,.2);border-radius:2px;padding:10px 12px;text-align:left}
+.slutt .tl{margin:4px 0 0}
+.tl-hode b{display:block;font-family:Montserrat,system-ui,sans-serif;font-weight:800;text-transform:uppercase;font-size:15px;letter-spacing:1px;color:var(--or)}
+.tl-hode small{display:block;color:#b4b5ba;font-size:11px;margin-top:1px}
+.tl-skjema{display:flex;gap:6px;margin:8px 0 2px}
+.tl-skjema input{flex:1;min-width:0;height:38px;padding:0 10px;font:16px "Open Sans",system-ui,sans-serif;background:#111;border:1px solid #666;color:#fff;border-radius:2px}
+.tl-skjema input:focus{outline:2px solid var(--or);outline-offset:1px}
+.tl-skjema button{height:38px;padding:0 16px}
+#tlMelding{font-size:12px;margin:2px 0 4px;min-height:15px;color:#e4e5e7;text-align:left}
+#tlMelding.feil{color:#ff8a6a}
+#tlMelding.ok{color:#9be095}
+.tl ol{list-style:none;margin:4px 0 0;padding:0;font-size:13px}
+.tl li{display:flex;gap:8px;padding:2px 4px;border-bottom:1px solid rgba(255,255,255,.08)}
+.tl li .nr{width:20px;color:#b4b5ba;text-align:right;flex:none}
+.tl li .nv{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl li .pg{font-weight:700;font-variant-numeric:tabular-nums}
+.tl li.meg{background:rgba(231,114,27,.28)}
+.tl li.info{color:#b4b5ba;border:0;padding:6px 4px}
+.card .under{font-family:Montserrat,system-ui,sans-serif;font-weight:700;font-size:13px;letter-spacing:4px;text-transform:uppercase;color:var(--or);margin:-2px 0 6px}
+.card p.godjul{font-family:Montserrat,system-ui,sans-serif;font-weight:800;font-size:18px;text-transform:uppercase;letter-spacing:1px;margin:-4px auto 12px}
+.card a.knapp{display:inline-flex;align-items:center;height:40px;padding:0 20px;border:1px solid var(--or);color:var(--or);font-family:Montserrat,system-ui,sans-serif;font-weight:500;font-size:11px;letter-spacing:2px;text-transform:uppercase;text-decoration:none;border-radius:2px}
+.card p.velg{font-size:12px;margin:0 auto 10px;display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap}
+.card p.velg button{height:28px;padding:0 10px;font-size:10px;letter-spacing:1px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)}
+.card p.velg button.på{background:var(--or);color:#000;border-color:var(--or)}
+.card .lydknapp{width:40px;height:40px;padding:0;background:transparent;border:1px solid rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center}
+#fs[hidden]{display:none}
+#klokke{--ks:.85;position:fixed;top:calc(6px + var(--st));left:50%;transform:translateX(-50%) scale(var(--ks));transform-origin:50% 0;z-index:3;pointer-events:none;text-align:center;font-family:Montserrat,system-ui,sans-serif;padding:0 12px;min-width:124px;transition:opacity .3s}
+#klokke span{display:block;font-size:10px;font-weight:500;letter-spacing:3px;text-transform:uppercase;color:#e4e5e7;text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.6)}
+#klokke b{display:block;font-size:46px;font-weight:800;line-height:1;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 2px 3px rgba(0,0,0,.85),0 0 10px rgba(0,0,0,.6);transition:color .3s}
+#klokke.gul b{color:#ffd23f}
+#klokke.rod{animation:klokkeRod 1s ease-in-out infinite}
+#klokke.rod b{color:#ff4b3a}
+@keyframes klokkeRod{0%,100%{transform:translateX(-50%) scale(var(--ks))}50%{transform:translateX(-50%) scale(calc(var(--ks) * 1.1))}}
+#klokke.pluss{animation:klokkePluss 1s ease}
+#klokke.pluss b{color:#f2c14e;text-shadow:0 2px 3px rgba(0,0,0,.85),0 0 18px rgba(242,193,78,.9)}
+@keyframes klokkePluss{0%{transform:translateX(-50%) scale(var(--ks))}25%{transform:translateX(-50%) scale(calc(var(--ks) * 1.3))}100%{transform:translateX(-50%) scale(var(--ks))}}
+#klokke i{position:absolute;left:50%;top:100%;margin-top:6px;font-style:normal;font-weight:800;font-size:20px;color:#f2c14e;white-space:nowrap;opacity:0;transform:translateX(-50%);text-shadow:0 2px 6px rgba(0,0,0,.85)}
+#klokke.pluss i{animation:plussTekst 1.6s ease forwards}
+@keyframes plussTekst{0%{opacity:0;transform:translate(-50%,-8px) scale(.7)}18%{opacity:1;transform:translate(-50%,0) scale(1.1)}30%{transform:translate(-50%,0) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,6px)}}
+body.meny #klokke{opacity:0}
+@media (max-width:740px){#klokke{--ks:.7;left:43%}}
+#call{position:fixed;top:calc(74px + var(--st));left:50%;transform:translateX(-50%) scale(.85);transform-origin:50% 0;max-width:44vw;text-align:center;z-index:3;pointer-events:none;transition:opacity .35s}
+#call.off{opacity:0}
+#call .n{font-family:Montserrat,system-ui,sans-serif;font-weight:800;font-size:19px;text-transform:uppercase;letter-spacing:1px;text-shadow:0 2px 6px rgba(0,0,0,.8);white-space:nowrap}
+#call .d{font-size:13px;text-shadow:0 1px 4px #000;margin-top:1px}
+</style>
+<div id="hud">
+  <div class="blk"><span>Poeng</span><b id="score">0</b></div>
+  <div class="blk"><span>Multiplikator</span><b id="mult">x1</b></div>
+  <div class="sp"></div>
+  <div id="mal"><canvas id="malIcon" width="96" height="96"></canvas><div class="mt"><span>Samle</span><b id="malNavn"></b><i id="malCnt"></i><div class="bar"><i id="malBar"></i></div></div></div>
+  <div class="knp"><button class="lydknapp" aria-label="Slå av lyden" title="Lyd på"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M2 7h3l4-3.5v11L5 11H2z" fill="#fff"/><path class="b" d="M12 6.5a3.5 3.5 0 0 1 0 5M14.5 4a7 7 0 0 1 0 10"/><path class="x" d="M12 6.5l4.5 5M16.5 6.5l-4.5 5"/></svg></button><button id="fs" aria-label="Fullskjerm" title="Fullskjerm"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#fff" stroke-width="2"><path d="M1 6V1h5M12 1h5v5M17 12v5h-5M6 17H1v-5"/></svg></button></div>
+</div>
+<div id="klokke"><span>Tid</span><b id="time">1:30</b><i>+10 sekunder</i></div>
+<div id="call" class="off"><div class="n"></div><div class="d"></div></div>
+
+<style>
+#med{position:fixed;left:calc(12px + var(--sl));bottom:calc(10px + var(--sb));transform:scale(.85);transform-origin:0 100%;display:flex;flex-direction:column;gap:5px;padding:7px 10px 8px;background:rgba(10,10,10,.84);border:2px solid #f2c14e;border-radius:2px;z-index:3;pointer-events:none}
+#med.hidden{display:none}
+#med .lbl{font-family:Montserrat,system-ui,sans-serif;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#f2c14e;white-space:nowrap}
+#medSlots{display:flex;gap:5px}
+#medSlots canvas{width:32px;height:32px;transition:opacity .25s,transform .25s}
+#medSlots canvas.off{opacity:.22;filter:grayscale(1)}
+#medSlots canvas.pop{transform:scale(1.35)}
+#med.ultra{border-color:#fff3a0;animation:ultraKant 2.4s steps(1) infinite}
+#med.ultra .lbl{color:#fff3a0}
+#med.ultra #medSlots canvas{width:26px;height:26px}
+body.jul #med.ultra{animation-name:julKant}
+@keyframes julKant{0%{border-color:#e3262e}25%{border-color:#1f9d55}50%{border-color:#f2c14e}75%{border-color:#ffffff}}
+@keyframes ultraKant{0%{border-color:#fff200}17%{border-color:#4abc39}33%{border-color:#4a9be6}50%{border-color:#ff7a00}67%{border-color:#2fc0f5}83%{border-color:#c8873a}}
+@keyframes rist{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+#mal.bad{box-shadow:0 0 0 3px var(--or);animation:rist .3s}
+#mal .bar{height:5px;margin-top:3px;background:rgba(255,255,255,.18);border-radius:1px;overflow:hidden}
+#mal .bar i{display:block;height:100%;width:0;transition:width .2s}
+</style>
+<div id="med" class="hidden"><div class="lbl" id="medLbl">Medaljer</div><div id="medSlots"></div></div>
+
+<style>
+#big{position:fixed;left:50%;top:54%;transform:translate(-50%,-50%);opacity:0;z-index:4;pointer-events:none;text-align:center;width:90vw}
+#big.vis{animation:pop 2.4s ease forwards}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}22%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-62%) scale(1)}}
+@media (prefers-reduced-motion:reduce){#big.vis{opacity:1}}
+#big .row{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:4px}
+#bigIcon{width:58px;height:58px;flex:none}
+#big .t0{font-family:Montserrat,system-ui,sans-serif;font-size:12px;font-weight:500;letter-spacing:3px;text-transform:uppercase;text-shadow:0 1px 4px #000}
+#big .t1{font-family:Montserrat,system-ui,sans-serif;font-weight:800;font-size:clamp(23px,4.7vw,41px);text-transform:uppercase;line-height:1.05;text-shadow:0 3px 12px rgba(0,0,0,.8)}
+#big .t2{font-size:14px;margin-top:4px;text-shadow:0 2px 6px #000}
+#rot{position:fixed;top:0;left:0;right:0;display:none;z-index:9;text-align:center;padding:calc(8px + var(--st)) 12px 8px;background:rgba(0,0,0,.8);pointer-events:none;font-family:Montserrat,system-ui,sans-serif;text-transform:uppercase;letter-spacing:2px;color:var(--or);font-size:11px}
+@media (orientation:portrait){#rot{display:block}}
+</style>
+<div id="big"><div class="t0"></div><div class="row"><canvas id="bigIcon" width="128" height="128"></canvas><div class="t1"></div></div><div class="t2"></div></div>
+<div id="rot">Snu mobilen – spillet er laget for liggende skjerm</div>
+
+<style>
+#ov{position:fixed;inset:0;background:rgba(5,5,5,.74);display:none;align-items:flex-start;justify-content:center;z-index:6;padding:12px calc(16px + var(--sr)) 12px calc(16px + var(--sl));overflow:auto}
+#ov.on{display:flex}
+.card{max-width:680px;width:100%;text-align:center;zoom:.85;margin:auto}
+.card h1{font-weight:800;font-size:clamp(26px,5vw,40px);text-transform:uppercase;letter-spacing:1px;line-height:1.1}
+.card p{color:#e4e5e7;font-size:14px;line-height:1.5;margin:6px auto 10px;max-width:540px}
+.card .stor{font-family:Montserrat,system-ui,sans-serif;font-weight:800;font-size:46px;color:var(--or);line-height:1.1}
+.legend{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:4px 0 14px}
+.legend div{width:92px;font-size:12px;line-height:1.25}
+.legend div.av{opacity:.35}
+.legend canvas{width:46px;height:46px;display:block;margin:0 auto 3px}
+.legend small{display:block;color:#b4b5ba;font-size:12px}
+.card p.poeng{font-size:18px;margin:2px auto 8px}
+.card p.poeng b{font-family:Montserrat,system-ui,sans-serif;font-weight:800;font-size:40px;color:var(--or);margin:0 6px;vertical-align:-4px}
+.card img.logo{height:64px;width:auto;display:block;margin:0 auto 12px}
+.card p.med{display:flex;align-items:center;gap:10px;text-align:left;margin-top:-4px}
+.card p.med canvas{width:44px;height:44px;flex:none}
+.card p.med b{color:#f2c14e}
+</style>
+<div id="ov" class="on"><div class="card" id="card"></div></div>
+
+<script>
+'use strict';
+/* ---------- Data ---------- */
+const SCENTS = [
+  {k:'mango',    navn:'Mango Coconut',    ting:'Mango',     profil:'Søt mango og rolig kokos',           farge:'#fff200', lys:'#fff200', mork:'#2b2700'},
+  {k:'skogholt', navn:'Skogholt',         ting:'Lime',      profil:'Frisk lime og eukalyptus',           farge:'#4abc39', lys:'#5ccf4a', mork:'#0d270a'},
+  {k:'villmark', navn:'Villmark',         ting:'Gran',      profil:'Gran, lavendel og sandeltre',        farge:'#186dbf', lys:'#4a9be6', mork:'#061629'},
+  {k:'lysning',  navn:'Lysning',          ting:'Lavendel',  profil:'Sandeltre og et hint lavendel',      farge:'#f57815', lys:'#ff7a00', mork:'#2b1203'},
+  {k:'rum',      navn:'Rum and Spice',    ting:'Krydder',   profil:'Krydder og appelsin',                farge:'#00adef', lys:'#2fc0f5', mork:'#001f2c'},
+  {k:'casks',    navn:'Casks and Cubans', ting:'Eikefat',   profil:'Muskat, kanel og eikefat',           farge:'#8d5408', lys:'#c8873a', mork:'#201102'}
+];
+const KVOTE = 12, ROUND = 90, WS = 1.25, BOOST = 1.25, ZOOM = 0.85;
+/* Graabein-logoen (ulven, logo-grå på gjennomsiktig bakgrunn) */
+const LOGO = new Image();
+const MEDAL = {k: 'medalje', navn: 'Graabein-medaljen', lys: '#f2c14e', spr: null};
+const STAR = {k: 'stjerne', navn: 'Stjerne', lys: '#fff3a0', spr: null};
+const MEDALS_TO_ULTRA = 6, ULTRA_T = 5, STAR_ROW = 10;
+const STONE = {k: 'stein', navn: 'Stein', lys: '#8a8f97'}, CRASH_T = 1.15, BALL_R = 0.62 * WS;
+/* Tre slags steiner som veksler: kampestein, spiss stein og steinrøys.
+   parts: treffsirkler [fra midten, høyde over bakken, radius] · blobs: [x, y, bredde, høyde, spiss] · hw: halv bredde · ht: høyde */
+const STONE_TYPES = [
+  {navn: 'kampestein', parts: [[-0.36, 0.55, 0.58], [0.36, 0.6, 0.58]], blobs: [[0, -0.45, 1.02, 0.78, 0]], hw: 1.15, ht: 1.3},
+  {navn: 'spiss stein', parts: [[-0.02, 0.55, 0.6], [0.04, 1.15, 0.42], [0.0, 1.55, 0.26]], blobs: [[0.02, -0.62, 0.74, 1.05, 1]], hw: 0.8, ht: 1.85},
+  {navn: 'steinrøys', parts: [[-1.1, 0.36, 0.42], [-0.06, 0.5, 0.56], [0.98, 0.34, 0.4]], blobs: [[-1.1, -0.26, 0.56, 0.5, 0], [0.98, -0.24, 0.52, 0.46, 0], [-0.06, -0.4, 0.8, 0.66, 0]], hw: 1.6, ht: 1.05}
+];
+const JA = 2.0, JT = 0.72, JV0 = 4 * JA / JT, JG = 8 * JA / (JT * JT);
+const H_LO = 0.55, H_MID = 1.55, H_HI = 2.75, ITEM_R = 0.42, BODY_H = 0.78 * WS, TILT = 0.85, SLIDE_T = 0.8;
+/* Skliet varer lenger når farten er lav, så man kommer under hele raden */
+const slideDur = () => Math.max(SLIDE_T, 10.5 / speedNow());
+/* Ulvens treffsirkler: [fremover, høyde over bakken, radius], i U */
+const HB = [[-0.42, 0.78, 0.27], [0.42, 0.78, 0.3], [0.91, 1.08, 0.18]].map(a => a.map(v => v * WS));
+/* Når ulven sklir på magen */
+const HBS = [[-0.36, 0.36, 0.24], [0.36, 0.38, 0.26], [0.84, 0.42, 0.16]].map(a => a.map(v => v * WS));
+
+/* ---------- Farger ---------- */
+function rgb(h){ if (Array.isArray(h)) return h; const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+function mix(a, b, t){ a = rgb(a); b = rgb(b); return [0, 1, 2].map(i => Math.round(a[i] + (b[i] - a[i]) * t)); }
+function css(c, a){ c = rgb(c); return a === undefined ? `rgb(${c[0]},${c[1]},${c[2]})` : `rgba(${c[0]},${c[1]},${c[2]},${a})`; }
+function hash(i){ const v = Math.sin(i * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); }
+
+/* ---------- Lerret ---------- */
+const cv = document.getElementById('game');
+const ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, U = 40, WX = 200, SPR = 54;
+
+function resize(){
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  W = window.innerWidth; H = window.innerHeight;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  U = Math.max(20, Math.min(H / 10, W / 17)) * ZOOM;
+  WX = W * 0.27;
+  makeSprites();
+  if (target) drawObjIcon();
+}
+
+/* ---------- Ingredienser (tegnes én gang som små bilder) ---------- */
+const DRAW = {
+  mango(g){
+    g.save(); g.rotate(-0.45);
+    const gr = g.createLinearGradient(-0.25, -0.35, 0.25, 0.38);
+    gr.addColorStop(0, '#ffe74f'); gr.addColorStop(0.55, '#ffb41f'); gr.addColorStop(1, '#ef5f1c');
+    g.fillStyle = gr; g.beginPath();
+    g.moveTo(0, -0.4); g.bezierCurveTo(0.3, -0.38, 0.34, 0.1, 0.18, 0.32);
+    g.bezierCurveTo(0.06, 0.46, -0.24, 0.42, -0.28, 0.16); g.bezierCurveTo(-0.32, -0.12, -0.2, -0.4, 0, -0.4); g.fill();
+    g.fillStyle = 'rgba(225,60,45,.35)'; g.beginPath(); g.ellipse(0.12, 0.14, 0.13, 0.19, 0.4, 0, 7); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.ellipse(-0.13, -0.13, 0.05, 0.12, 0.3, 0, 7); g.fill();
+    g.strokeStyle = '#5a3a1a'; g.lineWidth = 0.05; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, -0.39); g.lineTo(0.02, -0.47); g.stroke();
+    g.fillStyle = '#3fa34d'; g.beginPath(); g.moveTo(0.02, -0.45); g.quadraticCurveTo(0.22, -0.62, 0.38, -0.44); g.quadraticCurveTo(0.18, -0.36, 0.02, -0.45); g.fill();
+    g.restore();
+  },
+  skogholt(g){
+    g.fillStyle = '#2b8a26'; g.beginPath(); g.arc(0, 0, 0.42, 0, 7); g.fill();
+    g.fillStyle = '#eaf8cf'; g.beginPath(); g.arc(0, 0, 0.36, 0, 7); g.fill();
+    g.fillStyle = '#9fdb47'; g.beginPath(); g.arc(0, 0, 0.32, 0, 7); g.fill();
+    g.strokeStyle = '#effbd9'; g.lineWidth = 0.04; g.lineCap = 'round';
+    for (let i = 0; i < 8; i++){ const a = i * Math.PI / 4; g.beginPath(); g.moveTo(Math.cos(a) * 0.05, Math.sin(a) * 0.05); g.lineTo(Math.cos(a) * 0.3, Math.sin(a) * 0.3); g.stroke(); }
+    g.fillStyle = 'rgba(255,255,255,.35)';
+    for (let i = 0; i < 8; i++){ const a = i * Math.PI / 4 + Math.PI / 8; g.beginPath(); g.ellipse(Math.cos(a) * 0.2, Math.sin(a) * 0.2, 0.025, 0.05, a, 0, 7); g.fill(); }
+    g.fillStyle = '#effbd9'; g.beginPath(); g.arc(0, 0, 0.05, 0, 7); g.fill();
+  },
+  villmark(g){
+    g.fillStyle = '#6b4423'; g.fillRect(-0.05, 0.28, 0.1, 0.14);
+    for (let i = 0; i < 4; i++){
+      const y = -0.44 + i * 0.18, w = 0.14 + i * 0.085;
+      g.fillStyle = '#1f7a46'; g.beginPath(); g.moveTo(0, y); g.lineTo(-w, y + 0.27); g.lineTo(w, y + 0.27); g.closePath(); g.fill();
+      g.fillStyle = '#14592f'; g.beginPath(); g.moveTo(0, y); g.lineTo(w, y + 0.27); g.lineTo(0.02, y + 0.27); g.closePath(); g.fill();
+      g.fillStyle = 'rgba(220,240,255,.75)'; g.beginPath(); g.moveTo(-w, y + 0.27); g.lineTo(-w * 0.55, y + 0.2); g.lineTo(-w * 0.2, y + 0.27); g.closePath(); g.fill();
+    }
+  },
+  lysning(g){
+    // liten bit sandeltre bak
+    g.save(); g.translate(0.02, 0.3); g.rotate(-0.12);
+    g.fillStyle = '#86562b'; rr(g, -0.3, -0.07, 0.52, 0.14, 0.06); g.fill();
+    g.fillStyle = '#e3ae6d'; g.beginPath(); g.ellipse(0.22, 0, 0.05, 0.07, 0, 0, 7); g.fill();
+    g.restore();
+    // tre lavendelstilker
+    const stems = [-0.38, 0, 0.38];
+    g.strokeStyle = '#4f8a3a'; g.lineWidth = 0.04; g.lineCap = 'round';
+    for (const a of stems){ g.beginPath(); g.moveTo(0, 0.36); g.lineTo(Math.sin(a) * 0.8, 0.36 - Math.cos(a) * 0.8); g.stroke(); }
+    const cols = ['#c7a6f5', '#a27ae6', '#7f52cf'];
+    for (const a of stems){
+      for (let i = 0; i < 7; i++){
+        const t = 0.44 + i * 0.08, x = Math.sin(a) * 0.8 * t, y = 0.36 - Math.cos(a) * 0.8 * t, w = 0.052 - i * 0.0035;
+        g.fillStyle = cols[(i + (a > 0 ? 1 : 0)) % 3];
+        for (const sd of [-1, 1]){ g.beginPath(); g.ellipse(x + Math.cos(a) * sd * w * 0.9, y + Math.sin(a) * sd * w * 0.9, w, w * 1.35, a + sd * 0.5, 0, 7); g.fill(); }
+      }
+      g.fillStyle = '#d9c2fb'; g.beginPath(); g.ellipse(Math.sin(a) * 0.8 * 1.0, 0.36 - Math.cos(a) * 0.8 * 1.0, 0.03, 0.045, a, 0, 7); g.fill();
+    }
+    // oransje bånd rundt buketten
+    g.fillStyle = '#ff7a00'; rr(g, -0.09, 0.16, 0.18, 0.08, 0.03); g.fill();
+    g.beginPath(); g.moveTo(0.06, 0.2); g.lineTo(0.2, 0.12); g.lineTo(0.18, 0.26); g.closePath(); g.fill();
+  },
+  rum(g){
+    const gr = g.createRadialGradient(-0.12, -0.08, 0.05, -0.04, 0.02, 0.38);
+    gr.addColorStop(0, '#ffc766'); gr.addColorStop(1, '#ec7410');
+    g.fillStyle = gr; g.beginPath(); g.arc(-0.05, 0.03, 0.34, 0, 7); g.fill();
+    g.fillStyle = 'rgba(200,90,0,.45)';
+    for (let i = 0; i < 9; i++){ const a = i * 2.4, r = 0.12 + hash(i) * 0.16; g.beginPath(); g.arc(-0.05 + Math.cos(a) * r, 0.03 + Math.sin(a) * r, 0.012, 0, 7); g.fill(); }
+    g.fillStyle = 'rgba(255,255,255,.45)'; g.beginPath(); g.ellipse(-0.17, -0.1, 0.05, 0.09, 0.6, 0, 7); g.fill();
+    g.fillStyle = '#3fa34d'; g.beginPath(); g.moveTo(-0.04, -0.3); g.quadraticCurveTo(0.1, -0.5, 0.27, -0.36); g.quadraticCurveTo(0.1, -0.26, -0.04, -0.3); g.fill();
+    // stjerneanis
+    g.save(); g.translate(0.25, 0.26); g.fillStyle = '#7a4321';
+    g.beginPath(); for (let i = 0; i < 16; i++){ const a = i * Math.PI / 8, r = i % 2 ? 0.05 : 0.15; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fill();
+    g.fillStyle = '#4a2711'; g.beginPath(); g.arc(0, 0, 0.035, 0, 7); g.fill(); g.restore();
+  },
+  casks(g){
+    const gr = g.createLinearGradient(-0.32, 0, 0.32, 0);
+    gr.addColorStop(0, '#6e4019'); gr.addColorStop(0.5, '#c08040'); gr.addColorStop(1, '#6e4019');
+    g.fillStyle = gr; g.beginPath();
+    g.moveTo(-0.24, -0.38); g.quadraticCurveTo(-0.38, 0, -0.24, 0.38); g.lineTo(0.24, 0.38); g.quadraticCurveTo(0.38, 0, 0.24, -0.38); g.closePath(); g.fill();
+    g.strokeStyle = '#55310f'; g.lineWidth = 0.022;
+    for (const x of [-0.12, 0, 0.12]){ g.beginPath(); g.moveTo(x, -0.38); g.quadraticCurveTo(x * 1.45, 0, x, 0.38); g.stroke(); }
+    g.fillStyle = '#3a3a3a';
+    for (const y of [-0.3, -0.12, 0.12, 0.3]){ const w = 0.25 + 0.06 * (1 - Math.abs(y) / 0.38); g.fillRect(-w, y - 0.025, w * 2, 0.05); }
+    g.fillStyle = '#d99a55'; g.beginPath(); g.ellipse(0, -0.38, 0.24, 0.05, 0, 0, 7); g.fill();
+  }
+};
+function rr(g, x, y, w, h, r){ g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function drawToken(g, s){
+  const rg = g.createRadialGradient(0, 0, 0.3, 0, 0, 0.5);
+  rg.addColorStop(0, css(s.lys, 0.6)); rg.addColorStop(1, css(s.lys, 0));
+  g.fillStyle = rg; g.beginPath(); g.arc(0, 0, 0.5, 0, 7); g.fill();
+  g.fillStyle = '#0a0a0a'; g.beginPath(); g.arc(0, 0, 0.415, 0, 7); g.fill();
+  g.fillStyle = s.lys; g.beginPath(); g.arc(0, 0, 0.39, 0, 7); g.fill();
+  g.fillStyle = css(mix(s.lys, [0, 0, 0], 0.8)); g.beginPath(); g.arc(0, 0, 0.29, 0, 7); g.fill();
+  g.save(); g.scale(0.64, 0.64); DRAW[s.k](g); g.restore();
+}
+function drawMedal(g){
+  const rg = g.createRadialGradient(0, 0, 0.3, 0, 0, 0.5);
+  rg.addColorStop(0, 'rgba(242,193,78,.75)'); rg.addColorStop(1, 'rgba(242,193,78,0)');
+  g.fillStyle = rg; g.beginPath(); g.arc(0, 0, 0.5, 0, 7); g.fill();
+  g.fillStyle = '#0a0a0a'; g.beginPath(); g.arc(0, 0, 0.435, 0, 7); g.fill();
+  const gr = g.createLinearGradient(-0.4, -0.4, 0.4, 0.4);
+  gr.addColorStop(0, '#fff1b0'); gr.addColorStop(0.35, '#f2c14e'); gr.addColorStop(0.7, '#b07a1a'); gr.addColorStop(1, '#f7d774');
+  g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 0.41, 0, 7); g.fill();
+  g.fillStyle = 'rgba(90,60,10,.55)';
+  for (let i = 0; i < 20; i++){ const a = i * Math.PI / 10; g.beginPath(); g.arc(Math.cos(a) * 0.365, Math.sin(a) * 0.365, 0.014, 0, 7); g.fill(); }
+  g.fillStyle = '#0a0a0a'; g.beginPath(); g.arc(0, 0, 0.32, 0, 7); g.fill();
+  if (LOGO.complete && LOGO.naturalWidth){ const h = 0.44, w = h * LOGO.naturalWidth / LOGO.naturalHeight; g.drawImage(LOGO, -w / 2, -h / 2 + 0.005, w, h); }
+  if (jul) drawBow(g);
+}
+function drawStar(g){
+  const rg = g.createRadialGradient(0, 0, 0.2, 0, 0, 0.5);
+  rg.addColorStop(0, 'rgba(255,243,160,.8)'); rg.addColorStop(1, 'rgba(255,243,160,0)');
+  g.fillStyle = rg; g.beginPath(); g.arc(0, 0, 0.5, 0, 7); g.fill();
+  const star = (r1, r2) => { g.beginPath(); for (let i = 0; i < 10; i++){ const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? r2 : r1; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); };
+  star(0.44, 0.2); g.fillStyle = '#0a0a0a'; g.fill();
+  star(0.4, 0.18); const gr = g.createLinearGradient(-0.3, -0.4, 0.3, 0.4); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.45, jul ? '#ffd447' : '#fff200'); gr.addColorStop(1, jul ? '#d98a00' : '#ff9a1f'); g.fillStyle = gr; g.fill();
+  if (jul){ g.strokeStyle = '#d42a2f'; g.lineWidth = 0.035; star(0.4, 0.18); g.stroke(); }
+  g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.ellipse(-0.07, -0.1, 0.05, 0.1, -0.5, 0, 7); g.fill();
+}
+function makeSprites(){
+  SPR = Math.round(U * 1.3);
+  { const px = Math.round(SPR * 1.2 * DPR), c = STAR.spr || (STAR.spr = document.createElement('canvas')); c.width = c.height = px; const g = c.getContext('2d'); g.setTransform(px, 0, 0, px, px / 2, px / 2); drawStar(g); }
+  { const px = Math.round(SPR * 1.3 * DPR), c = MEDAL.spr || (MEDAL.spr = document.createElement('canvas')); c.width = c.height = px; const g = c.getContext('2d'); g.setTransform(px, 0, 0, px, px / 2, px / 2); drawMedal(g); }
+  const px = Math.round(SPR * DPR);
+  for (const s of SCENTS){
+    const c = s.spr || (s.spr = document.createElement('canvas'));
+    c.width = c.height = px;
+    const g = c.getContext('2d');
+    g.setTransform(px, 0, 0, px, px / 2, px / 2);
+    drawToken(g, s);
+  }
+}
+
+/* ---------- Bakken ---------- */
+function gY(w){ return 0.36 * w - 1.7778 * Math.cos(0.045 * w) - 0.3333 * Math.cos(0.12 * w + 1.3); }
+function gSlope(w){ return 0.36 + 0.08 * Math.sin(0.045 * w) + 0.04 * Math.sin(0.12 * w + 1.3); }
+
+/* ---------- Tilstand ---------- */
+let NOW = 0, startedAt = 0, st = 'menu', D = 0, camOff = 0, camY = 0, time = 0, paused = false;
+let jumpH = 0, jumpV = 0, onGround = true, buffer = 0, phase = 0, airBlend = 0, wAng = 0.34, hurt = 0, shake = 0;
+let slideT = 0, slideBlend = 0, slideQueued = false, sprayT = 0;
+let medal = false, boost = 0, nextMedalAt = 10, flashT = 0, medals = 0, goldT = 0;
+let crashT = 0, crashes = 0, rollAng = 0;
+let medalCount = 0, ultra = 0, ultraBlend = 0, ultraStars = 0, ultras = 0, lossT = 0, fallers = [], medLblLast = '';
+let score = 0, mult = 1, done = 0, q = 0, target = null, learned = [], wrongs = 0, got = 0;
+let items = [], parts = [], floats = [], flyers = [], lastLand = 0, noTarget = 0, lastPat = '', dustT = 0;
+let themeA = SCENTS[0], themeB = SCENTS[0], fade = 1, kVis = 0, menuT = 0, menuI = 0;
+const sx = w => WX + (w - D) * U;
+const sy = y => H * 0.5 + (y - camY) * U;
+/* Grunnfarten: starter på 13,2 (10 % høyere enn før) og øker med 6 gjennom runden */
+const V0 = 13.2, VUP = 6;
+const baseSpeed = t => V0 + VUP * Math.min(1, t / ROUND);
+const speedNow = () => { if (st !== 'play') return 9; const b = baseSpeed(time), m = 1 + (BOOST - 1) * boost; return b * (m + (2 - m) * ultraBlend); };
+
+/* ---------- Ulven ---------- */
+/* Galopp: [fase, øvre, nedre, pote] i grader fra loddrett ned, pluss = fremover.
+   0.00 strakt i lufta · 0.22 forbena lander · 0.50 bakbena lander samlet ved forbena · 0.88 bakbena sparker fra */
+const FK = [[0, 62, 80, 100], [0.12, 38, 40, 70], [0.22, 14, 4, 88], [0.34, -12, -14, 85], [0.45, -34, -40, 30], [0.55, -22, -105, -150], [0.70, 18, -50, -100], [0.85, 48, 45, 60], [1, 62, 80, 100]];
+const HK = [[0, -48, -82, -100], [0.14, -24, -112, -150], [0.30, 28, -78, -70], [0.42, 60, 0, 40], [0.50, 52, -14, 18], [0.62, 22, -38, 4], [0.76, -12, -58, -28], [0.88, -36, -74, -70], [1, -48, -82, -100]];
+const AIR_P = 0.96;
+const SL_F = [58, 66, 96], SL_H = [-58, -72, -106];
+/* Sammenrullet: forbena brettet inn under brystet, bakbena trukket fram under buken */
+const TK_F = [-35, -150, -175], TK_H = [85, -105, -50];
+const RAD = Math.PI / 180;
+function keyAngles(K, p){
+  const n = K.length - 1; p = ((p % 1) + 1) % 1;
+  let i = 0; while (i < n - 1 && p > K[i + 1][0]) i++;
+  const t = (p - K[i][0]) / (K[i + 1][0] - K[i][0]);
+  const g = j => K[((j % n) + n) % n];
+  const p0 = g(i - 1), p1 = g(i), p2 = g(i + 1), p3 = g(i + 2), out = [];
+  for (let c = 1; c <= 3; c++){
+    const a = p0[c], b = p1[c], d = p2[c], e = p3[c];
+    out.push(0.5 * (2 * b + (-a + d) * t + (2 * a - 5 * b + 4 * d - e) * t * t + (-a + 3 * b - 3 * d + e) * t * t * t) * RAD);
+  }
+  return out;
+}
+function legChain(front, near, p, blend, sb, sh, hp, tk){
+  const A = keyAngles(front ? FK : HK, p), B = keyAngles(front ? FK : HK, AIR_P), S = front ? SL_F : SL_H, T = front ? TK_F : TK_H;
+  const ang = A.map((a, i) => { let x = a + (B[i] - a) * blend; x += (S[i] * RAD - x) * sb; return x + (T[i] * RAD - x) * (tk || 0); });
+  const base = front ? sh : hp;
+  let x = base.x + (near ? 0 : -0.05), y = base.y + (near ? 0 : -0.02);
+  const pts = [{x, y}];
+  const lens = front ? [0.34, 0.32] : [0.33, 0.32, 0.2];
+  for (let i = 0; i < lens.length; i++){ x += Math.sin(ang[i]) * lens[i]; y += Math.cos(ang[i]) * lens[i]; pts.push({x, y}); }
+  const toeA = front ? ang[2] : ang[2] + 80 * RAD;
+  return {pts, toeA, front, near, w: front ? [0.15, 0.085] : [0.27, 0.1, 0.075]};
+}
+function wolfPose(p, blend, sb, tk){
+  sb = sb || 0; tk = tk || 0;
+  const flex0 = Math.cos(2 * Math.PI * p) * (1 - blend) + blend, flex1 = flex0 + (1 - flex0) * sb, flex = flex1 + (-1 - flex1) * tk;
+  const sh = {x: 0.46 + 0.06 * flex, y: 0.04}, hp = {x: -0.46 - 0.06 * flex, y: -0.04};
+  const pitch = (0.07 * Math.sin(2 * Math.PI * (p - 0.05))) * (1 - blend) * (1 - sb);
+  const legs = [legChain(false, false, p - 0.04, blend, sb, sh, hp, tk), legChain(true, false, p - 0.04, blend, sb, sh, hp, tk), legChain(false, true, p, blend, sb, sh, hp, tk), legChain(true, true, p, blend, sb, sh, hp, tk)];
+  let low = -1;
+  const c = Math.cos(pitch), s = Math.sin(pitch);
+  for (const L of legs){ const e = L.pts[L.pts.length - 1]; const yy = e.x * s + e.y * c + 0.045; if (yy > low) low = yy; }
+  const susp = Math.pow(Math.max(0, Math.cos(2 * Math.PI * p)), 2);
+  const base = 0.70 + 0.08 * susp * (1 - blend) + 0.08 * blend;
+  let h0 = blend > 0.5 ? base : Math.max(base, low);
+  h0 += (0.36 - h0) * sb;
+  return {p, flex, sh, hp, pitch, legs, h0, blend, sb, tk};
+}
+const WC = {fur: '#b9bdc3', light: '#e6e7ea', saddle: '#767b83', dark: '#2f3237', far: '#7c8189', line: '#14161a', eye: '#f29a2e', tongue: '#d96b78'};
+function seg(g, a, b, wa, wb){
+  const dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy) || 1e-6, nx = -dy / l, ny = dx / l, ang = Math.atan2(dy, dx);
+  g.beginPath();
+  g.moveTo(a.x + nx * wa / 2, a.y + ny * wa / 2);
+  g.lineTo(b.x + nx * wb / 2, b.y + ny * wb / 2);
+  g.arc(b.x, b.y, wb / 2, ang + Math.PI / 2, ang - Math.PI / 2, true);
+  g.lineTo(a.x - nx * wa / 2, a.y - ny * wa / 2);
+  g.arc(a.x, a.y, wa / 2, ang - Math.PI / 2, ang + Math.PI / 2, true);
+  g.closePath();
+}
+function legShapes(g, L, fn){
+  const P = L.pts;
+  for (let i = 0; i < P.length - 1; i++){ seg(g, P[i], P[i + 1], L.w[i], L.w[i + 1] !== undefined ? L.w[i + 1] : L.w[i] * 0.8); fn(); }
+  const e = P[P.length - 1], len = L.front ? 0.13 : 0.12;
+  g.beginPath(); g.ellipse(e.x + Math.sin(L.toeA) * len * 0.45, e.y + Math.cos(L.toeA) * len * 0.45, len * 0.62, 0.05, Math.atan2(Math.cos(L.toeA), Math.sin(L.toeA)), 0, 7); fn();
+}
+function legOutline(g, L){ g.strokeStyle = WC.line; g.lineWidth = 0.055; g.lineJoin = 'round'; legShapes(g, L, () => { g.stroke(); }); }
+function drawLeg(g, L, col){
+  legOutline(g, L);
+  legFill(g, L, col);
+}
+function legFill(g, L, col){
+  g.fillStyle = col;
+  legShapes(g, L, () => { g.fill(); });
+  if (!L.front){ // lysere bakside av låret
+    const a = L.pts[0], b = L.pts[1];
+    g.fillStyle = 'rgba(255,255,255,.12)'; seg(g, {x: a.x - 0.02, y: a.y + 0.04}, {x: b.x - 0.01, y: b.y}, L.w[0] * 0.5, L.w[1] * 0.5); g.fill();
+  }
+}
+function headPt(P, lx, ly){ const c = Math.cos(P.ha), s = Math.sin(P.ha); return {x: P.hc.x + lx * c - ly * s, y: P.hc.y + lx * s + ly * c}; }
+function bodyPath(g, P){
+  const {sh, hp, flex} = P, arch = 0.04 + 0.07 * (1 - flex) / 2, tuck = 0.1 + 0.025 * (1 + flex) / 2;
+  g.beginPath();
+  g.moveTo(sh.x + 0.05, -0.31);
+  g.quadraticCurveTo((sh.x + hp.x) / 2, -0.31 - arch, hp.x + 0.04, -0.27);
+  g.quadraticCurveTo(hp.x - 0.17, -0.25, hp.x - 0.2, -0.06);
+  g.quadraticCurveTo(hp.x - 0.19, 0.13, hp.x + 0.06, 0.15);
+  g.quadraticCurveTo((sh.x + hp.x) / 2 - 0.05, tuck, sh.x - 0.16, 0.27);
+  g.quadraticCurveTo(sh.x + 0.08, 0.35, sh.x + 0.21, 0.13);
+  g.quadraticCurveTo(sh.x + 0.26, -0.02, sh.x + 0.2, -0.16);
+  g.quadraticCurveTo(sh.x + 0.14, -0.3, sh.x + 0.05, -0.31);
+  g.closePath();
+}
+function neckPath(g, P){
+  const {sh} = P, B = headPt(P, -0.1, -0.1), C = headPt(P, 0.02, 0.12);
+  g.beginPath();
+  g.moveTo(sh.x - 0.04, -0.29);
+  g.quadraticCurveTo(sh.x + 0.16, -0.4, B.x, B.y);
+  g.lineTo(C.x, C.y);
+  g.quadraticCurveTo(sh.x + 0.32, 0.0, sh.x + 0.22, 0.02);
+  g.closePath();
+}
+function tailPts(P){
+  const {hp, p} = P, blend = Math.min(1, P.blend + P.sb), bx = hp.x - 0.15, by = -0.2;
+  const sw = 0.05 * Math.sin(2 * Math.PI * p + 0.8) * (1 - blend) - 0.07 * blend;
+  const c1 = {x: bx - 0.36, y: by + 0.06 + sw}, e = {x: bx - 0.74, y: by + 0.24 + sw * 1.6};
+  const N = 12, L = [], R = [];
+  for (let i = 0; i <= N; i++){
+    const t = i / N, u = 1 - t;
+    const x = u * u * bx + 2 * u * t * c1.x + t * t * e.x, y = u * u * by + 2 * u * t * c1.y + t * t * e.y;
+    const dx = 2 * u * (c1.x - bx) + 2 * t * (e.x - c1.x), dy = 2 * u * (c1.y - by) + 2 * t * (e.y - c1.y), l = Math.hypot(dx, dy) || 1;
+    const w = (0.055 + 0.125 * Math.sin(Math.PI * t * 0.85)) * (1 - Math.pow(t, 3));
+    L.push([x - dy / l * w, y + dx / l * w]); R.push([x + dy / l * w, y - dx / l * w]);
+  }
+  return {L, R};
+}
+function polyFromTail(g, T, from){
+  const n = T.L.length, i0 = Math.round(from * (n - 1));
+  g.beginPath(); g.moveTo(T.L[i0][0], T.L[i0][1]);
+  for (let i = i0 + 1; i < n; i++) g.lineTo(T.L[i][0], T.L[i][1]);
+  for (let i = n - 1; i >= i0; i--) g.lineTo(T.R[i][0], T.R[i][1]);
+  g.closePath();
+}
+function headShapes(g, P, part){
+  g.save(); g.translate(P.hc.x, P.hc.y); g.rotate(P.ha);
+  const jo = P.jaw;
+  g.beginPath();
+  const eb = P.sb || 0;
+  if (part === 'farEar'){ g.moveTo(-0.13, -0.07); g.lineTo(-0.1 - 0.12 * eb, -0.3 + 0.15 * eb); g.lineTo(-0.02, -0.09); }
+  else if (part === 'skull'){ g.ellipse(0, 0, 0.16, 0.125, 0, 0, 7); }
+  else if (part === 'muzzle'){ g.moveTo(0.03, -0.1); g.lineTo(0.33, -0.03); g.quadraticCurveTo(0.375, -0.01, 0.36, 0.035); g.lineTo(0.31, 0.05); g.lineTo(0.05, 0.07); }
+  else if (part === 'jaw'){ g.moveTo(0.06, 0.06); g.lineTo(0.3, 0.05 + jo); g.quadraticCurveTo(0.31, 0.085 + jo, 0.27, 0.095 + jo); g.lineTo(0.04, 0.13); }
+  else if (part === 'ear'){ g.moveTo(-0.07, -0.08); g.lineTo(-0.03 - 0.17 * eb, -0.32 + 0.17 * eb); g.lineTo(0.07, -0.1); }
+  g.closePath();
+  g.restore();
+}
+/* Ulven sammenrullet som en ball (radius 1). Roteres mens den ruller. */
+function drawWolfBall(g){
+  /* En ulv som har krøllet seg sammen: ryggen bøyd rundt, hodet foran, ørene ut og halen rundt seg og over snuten. Radius 1. */
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  const L = WC.line;
+  // ører (bak kroppen, men stikker ut over kanten)
+  for (const [ax, c] of [[0.05, WC.saddle], [0.32, WC.fur]]){
+    g.beginPath(); g.moveTo(ax - 0.1, -0.7); g.lineTo(ax - 0.16, -1.48); g.lineTo(ax + 0.3, -0.8); g.closePath();
+    g.fillStyle = c; g.fill(); g.strokeStyle = L; g.lineWidth = 0.07; g.stroke();
+    g.fillStyle = '#3c3f45'; g.beginPath(); g.moveTo(ax - 0.04, -0.85); g.lineTo(ax - 0.1, -1.3); g.lineTo(ax + 0.16, -0.9); g.closePath(); g.fill();
+  }
+  // kroppen
+  g.fillStyle = WC.fur; g.beginPath(); g.arc(0, 0, 1, 0, 7); g.fill(); g.strokeStyle = L; g.lineWidth = 0.09; g.stroke();
+  g.save(); g.beginPath(); g.arc(0, 0, 0.955, 0, 7); g.clip();
+  // mørk sal langs ryggen (venstre og oppe)
+  g.fillStyle = WC.saddle; g.beginPath(); g.arc(0, 0, 1.1, 2.55, 5.0); g.arc(0.12, 0.05, 0.58, 5.0, 2.55, true); g.closePath(); g.fill();
+  // ragg i nakken
+  g.fillStyle = WC.saddle; g.beginPath(); g.moveTo(-0.05, -0.95); for (let i = 0; i < 5; i++){ g.lineTo(0.02 + i * 0.09, -0.78 + i * 0.05); g.lineTo(0.07 + i * 0.09, -0.92 + i * 0.07); } g.lineTo(0.5, -0.5); g.lineTo(0.1, -0.55); g.closePath(); g.fill();
+  // lys buk og bryst
+  g.fillStyle = WC.light; g.beginPath(); g.ellipse(0.35, 0.3, 0.42, 0.5, -0.5, 0, 7); g.fill();
+  // lårlinje
+  g.strokeStyle = 'rgba(20,22,26,.45)'; g.lineWidth = 0.05; g.beginPath(); g.arc(-0.32, 0.22, 0.42, -1.0, 1.9); g.stroke();
+  g.restore();
+  // hodet ligger foran, oppe på ballen
+  g.fillStyle = WC.fur; g.beginPath(); g.ellipse(0.42, -0.42, 0.42, 0.36, 0.5, 0, 7); g.fill(); g.strokeStyle = L; g.lineWidth = 0.07; g.stroke();
+  g.fillStyle = WC.saddle; g.beginPath(); g.ellipse(0.3, -0.55, 0.26, 0.12, 0.5, 0, 7); g.fill();
+  g.strokeStyle = L; g.lineWidth = 0.055; g.beginPath(); g.arc(0.5, -0.42, 0.1, 0.5, Math.PI - 0.1); g.stroke();
+  // snuten stikker ned mot halen
+  g.fillStyle = WC.light; g.beginPath(); g.moveTo(0.58, -0.25); g.quadraticCurveTo(0.92, -0.05, 0.9, 0.16); g.lineTo(0.62, 0.06); g.closePath(); g.fill(); g.strokeStyle = L; g.lineWidth = 0.06; g.stroke();
+  g.fillStyle = '#111'; g.beginPath(); g.ellipse(0.88, 0.12, 0.08, 0.06, 1.0, 0, 7); g.fill();
+  // halen rundt ballen og over snuten
+  g.strokeStyle = L; g.lineWidth = 0.46; g.beginPath(); g.arc(0.02, 0.02, 0.92, 0.25, 2.75); g.stroke();
+  g.strokeStyle = '#a6aab1'; g.lineWidth = 0.36; g.beginPath(); g.arc(0.02, 0.02, 0.92, 0.25, 2.75); g.stroke();
+  g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 0.1; g.beginPath(); g.arc(0.02, 0.02, 0.84, 0.5, 2.5); g.stroke();
+  g.strokeStyle = WC.dark; g.lineWidth = 0.36; g.beginPath(); g.arc(0.02, 0.02, 0.92, 0.25, 0.62); g.stroke();
+}
+function drawWolf(g, P){
+  g.save();
+  g.translate(0, -P.h0); g.rotate(P.pitch);
+  P.hc = {x: P.sh.x + 0.46 + 0.04 * P.sb, y: -0.31 + 0.025 * Math.sin(2 * Math.PI * P.p + 2.2) * (1 - P.blend) * (1 - P.sb) + 0.12 * P.sb};
+  P.ha = (0.14 + 0.05 * Math.sin(2 * Math.PI * P.p + 0.6) * (1 - P.blend) - 0.08 * P.blend) * (1 - P.sb) - 0.06 * P.sb + 0.9 * (P.tk || 0);
+  if (P.tk){ P.hc.x -= 0.12 * P.tk; P.hc.y += 0.16 * P.tk; }
+  P.jaw = 0.02 + 0.012 * Math.sin(2 * Math.PI * P.p * 2);
+  // bein på bortsiden
+  drawLeg(g, P.legs[0], WC.far); drawLeg(g, P.legs[1], WC.far);
+  const T = tailPts(P);
+  // omriss
+  g.strokeStyle = WC.line; g.lineWidth = 0.06; g.lineJoin = 'round';
+  polyFromTail(g, T, 0); g.stroke();
+  bodyPath(g, P); g.stroke(); neckPath(g, P); g.stroke();
+  for (const part of ['farEar', 'skull', 'muzzle', 'jaw', 'ear']){ headShapes(g, P, part); g.stroke(); }
+  legOutline(g, P.legs[2]); legOutline(g, P.legs[3]);
+  // fyll
+  g.fillStyle = '#a6aab1'; polyFromTail(g, T, 0); g.fill();
+  g.fillStyle = WC.dark; polyFromTail(g, T, 0.8); g.fill();
+  legFill(g, P.legs[2], WC.fur); legFill(g, P.legs[3], WC.fur);
+  g.fillStyle = WC.fur; bodyPath(g, P); g.fill();
+  // sal og lys buk
+  g.save(); bodyPath(g, P); g.clip();
+  g.fillStyle = WC.saddle; g.beginPath(); g.moveTo(P.sh.x + 0.2, -0.5); g.lineTo(P.hp.x - 0.3, -0.5); g.lineTo(P.hp.x - 0.25, -0.1);
+  g.quadraticCurveTo(P.hp.x + 0.1, -0.2, 0, -0.16); g.quadraticCurveTo(P.sh.x - 0.1, -0.12, P.sh.x + 0.06, -0.2); g.closePath(); g.fill();
+  g.fillStyle = WC.light; g.beginPath(); g.moveTo(P.hp.x + 0.08, 0.3); g.quadraticCurveTo(0, 0.05, P.sh.x - 0.1, 0.12); g.quadraticCurveTo(P.sh.x + 0.25, 0.0, P.sh.x + 0.3, 0.3); g.closePath(); g.fill();
+  g.restore();
+  g.fillStyle = WC.fur; neckPath(g, P); g.fill();
+  // ragg i nakken
+  const n0 = {x: P.sh.x - 0.06, y: -0.3}, n1 = headPt(P, -0.13, -0.05);
+  g.fillStyle = WC.saddle; g.beginPath(); g.moveTo(n0.x, n0.y + 0.05);
+  for (let i = 0; i <= 5; i++){ const t = i / 5, x = n0.x + (n1.x - n0.x) * t, y = n0.y + (n1.y - n0.y) * t; g.lineTo(x - 0.03, y - 0.06 * (i % 2 ? 0.4 : 1.2)); g.lineTo(x + 0.02, y); }
+  g.lineTo(n1.x + 0.04, n1.y + 0.08); g.lineTo(n0.x + 0.12, n0.y + 0.1); g.closePath(); g.fill();
+  // brystragg
+  const c0 = headPt(P, 0.0, 0.13), c1 = {x: P.sh.x + 0.24, y: 0.06};
+  g.fillStyle = WC.light; g.beginPath(); g.moveTo(c0.x - 0.06, c0.y - 0.02);
+  for (let i = 0; i <= 4; i++){ const t = i / 4, x = c0.x + (c1.x - c0.x) * t, y = c0.y + (c1.y - c0.y) * t; g.lineTo(x + 0.05, y + 0.01); g.lineTo(x - 0.01, y + 0.05); }
+  g.lineTo(c1.x - 0.12, c1.y - 0.02); g.closePath(); g.fill();
+  if (jul) drawScarf(g, P);
+  // hodet
+  g.fillStyle = WC.saddle; headShapes(g, P, 'farEar'); g.fill();
+  g.fillStyle = WC.fur; headShapes(g, P, 'skull'); g.fill();
+  g.fillStyle = WC.light; headShapes(g, P, 'jaw'); g.fill();
+  g.fillStyle = WC.fur; headShapes(g, P, 'muzzle'); g.fill();
+  g.fillStyle = WC.fur; headShapes(g, P, 'ear'); g.fill();
+  g.save(); g.translate(P.hc.x, P.hc.y); g.rotate(P.ha);
+  // lys snute nederst og kinn
+  g.fillStyle = WC.light; g.beginPath(); g.moveTo(0.06, 0.02); g.lineTo(0.31, 0.0); g.lineTo(0.31, 0.05); g.lineTo(0.05, 0.07); g.closePath(); g.fill();
+  g.beginPath(); g.moveTo(-0.08, 0.0); g.lineTo(-0.2, 0.06); g.lineTo(-0.11, 0.07); g.lineTo(-0.19, 0.13); g.lineTo(-0.06, 0.11); g.lineTo(-0.08, 0.17); g.lineTo(0.04, 0.1); g.closePath(); g.fill();
+  // maske over snuten
+  g.fillStyle = WC.saddle; g.beginPath(); g.moveTo(-0.04, -0.12); g.quadraticCurveTo(0.15, -0.1, 0.3, -0.04); g.lineTo(0.3, -0.02); g.quadraticCurveTo(0.14, -0.06, 0.02, -0.04); g.closePath(); g.fill();
+  // øreinnside
+  g.fillStyle = '#3c3f45'; g.beginPath(); g.moveTo(-0.04, -0.1); g.lineTo(-0.025 - 0.14 * (P.sb || 0), -0.26 + 0.13 * (P.sb || 0)); g.lineTo(0.035, -0.11); g.closePath(); g.fill();
+  // tunge, munn, nese, øye
+  g.fillStyle = WC.tongue; g.beginPath(); g.ellipse(0.2, 0.075 + P.jaw, 0.06, 0.022, 0.15, 0, 7); g.fill();
+  g.strokeStyle = WC.line; g.lineWidth = 0.022; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(0.33, 0.045); g.lineTo(0.1, 0.07); g.stroke();
+  g.fillStyle = '#111'; g.beginPath(); g.ellipse(0.35, 0.005, 0.038, 0.03, 0.2, 0, 7); g.fill();
+  g.fillStyle = WC.eye; g.beginPath(); g.ellipse(0.075, -0.035, 0.034, 0.02, -0.25, 0, 7); g.fill();
+  g.fillStyle = '#111'; g.beginPath(); g.arc(0.083, -0.036, 0.012, 0, 7); g.fill();
+  g.strokeStyle = WC.line; g.lineWidth = 0.02; g.beginPath(); g.moveTo(0.03, -0.06); g.lineTo(0.12, -0.055); g.stroke();
+  g.restore();
+  g.restore();
+}
+
+/* ---------- Verdenene bak (én per duft) ---------- */
+const STARS = Array.from({length: 46}, (_, i) => ({x: hash(i * 3.3), y: hash(i * 7.1) * 0.6, r: 0.6 + hash(i * 1.9) * 1.4, ph: hash(i * 5.7) * 6}));
+/* sky: topp, midt, bunn · ground: jordfarge · accent: striper i bakken */
+const WORLDS = {
+  mango:    {sky: ['#2e2600', '#a89200', '#fff27a'], ground: '#2a2204', accent: '#fff200', stone: ['#8a6a3a', '#b8945a', '#4e3a1c', null]},
+  skogholt: {sky: ['#0f330c', '#4fa83a', '#cdf5a0'], ground: '#10300d', accent: '#5ccf4a', stone: ['#7a7f76', '#a6ac9e', '#44493f', '#5f9a3c']},
+  villmark: {sky: ['#020814', '#0c3866', '#3d8ad6'], ground: '#04101c', accent: '#4a9be6', stone: ['#5d6670', '#8a95a2', '#30363e', '#3d6e3a']},
+  lysning:  {sky: ['#2a0e00', '#c24d00', '#ff9a2a'], ground: '#241002', accent: '#ff7a00', stone: ['#76666c', '#a3929a', '#43373c', '#7a6a2c']},
+  rum:      {sky: ['#02182b', '#0b5e92', '#39c3f2'], ground: '#04192a', accent: '#2fc0f5', stone: ['#4d5560', '#7a8591', '#272c33', null]},
+  casks:    {sky: ['#120801', '#4e2a0b', '#b56d2c'], ground: '#1c0f04', accent: '#c8873a', stone: ['#6a5545', '#94796a', '#3a2b22', null]}
+};
+function sun(g, x, y, r, col, a){
+  const gr = g.createRadialGradient(x, y, r * 0.7, x, y, r * 3);
+  gr.addColorStop(0, css(col, 0.4 * a)); gr.addColorStop(1, css(col, 0));
+  g.fillStyle = gr; g.fillRect(x - r * 3, y - r * 3, r * 6, r * 6);
+  g.fillStyle = css(col, a); g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+}
+function rays(g, x, y, col, a, now, n, spread, from){
+  g.save(); g.translate(x, y);
+  for (let i = 0; i < n; i++){
+    const ang = (from || 0) + (i / n) * (spread || 6.283) + now * 0.00004;
+    g.fillStyle = css(col, a * (0.6 + 0.4 * Math.sin(i * 2.1 + now * 0.0006)));
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(ang - 0.05) * W * 1.2, Math.sin(ang - 0.05) * W * 1.2); g.lineTo(Math.cos(ang + 0.05) * W * 1.2, Math.sin(ang + 0.05) * W * 1.2); g.closePath(); g.fill();
+  }
+  g.restore();
+}
+function ridgeY(x, off, base, amp, f){
+  const X = x + off;
+  return base - amp * (Math.sin(X * 0.0035 * f) * 0.6 + Math.sin(X * 0.0093 * f + 2) * 0.3 + Math.sin(X * 0.023 * f + 1) * 0.12);
+}
+function ridge(g, col, base, amp, f, off){
+  g.fillStyle = col; g.beginPath(); g.moveTo(-10, H + 10);
+  for (let x = -10; x <= W + 20; x += 16) g.lineTo(x, ridgeY(x, off, base, amp, f));
+  g.lineTo(W + 20, H + 10); g.closePath(); g.fill();
+}
+/* Går gjennom celler i et lag med parallakse. fn(x, i) */
+function cells(off, cw, fn){
+  const i0 = Math.floor(off / cw) - 2, i1 = Math.floor((off + W) / cw) + 2;
+  for (let i = i0; i <= i1; i++) fn(i * cw - off, i);
+}
+function birds(g, now, col, off){
+  g.strokeStyle = col; g.lineWidth = Math.max(1.2, U * 0.05); g.lineCap = 'round';
+  for (let i = 0; i < 5; i++){
+    const x = ((hash(i * 9.1) * W * 1.4 - now * 0.02 * (0.6 + hash(i)) - off * 0.1) % (W * 1.4) + W * 1.4) % (W * 1.4) - W * 0.2;
+    const y = H * (0.12 + hash(i * 4.3) * 0.2), s = U * (0.22 + hash(i * 2.2) * 0.15), f = Math.sin(now * 0.008 + i) * s * 0.4;
+    g.beginPath(); g.moveTo(x - s, y - f); g.quadraticCurveTo(x - s * 0.4, y - s * 0.3, x, y); g.quadraticCurveTo(x + s * 0.4, y - s * 0.3, x + s, y - f); g.stroke();
+  }
+}
+function palm(g, x, y, s, r, nuts){
+  const lean = (r - 0.5) * 0.6 * s, tx = x + lean, ty = y - s;
+  g.lineCap = 'round'; g.lineWidth = s * 0.06;
+  g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + lean * 0.1, y - s * 0.55, tx, ty); g.stroke();
+  g.lineWidth = s * 0.05;
+  for (let i = 0; i < 7; i++){
+    const a = -Math.PI / 2 + (i - 3) * 0.52, len = s * (0.44 + 0.08 * Math.sin(i * 2.3));
+    g.beginPath(); g.moveTo(tx, ty);
+    g.quadraticCurveTo(tx + Math.cos(a) * len * 0.55, ty + Math.sin(a) * len * 0.55 - s * 0.08, tx + Math.cos(a) * len, ty + Math.sin(a) * len * 0.5 + len * 0.35); g.stroke();
+  }
+  if (nuts){ g.beginPath(); g.arc(tx - s * 0.03, ty + s * 0.06, s * 0.04, 0, 7); g.arc(tx + s * 0.045, ty + s * 0.07, s * 0.04, 0, 7); g.fill(); }
+  if (jul){
+    const f = g.fillStyle;
+    for (let i = 0; i < 7; i++){ const a = -Math.PI / 2 + (i - 3) * 0.52, len = s * (0.44 + 0.08 * Math.sin(i * 2.3));
+      for (const t of [0.45, 0.8]) bulb(g, tx + Math.cos(a) * len * t, ty + (Math.sin(a) * len * 0.5 + len * 0.35) * t * t - s * 0.06 * Math.sin(t * Math.PI), Math.max(1.4, s * 0.018), i * 2 + (t > 0.5 ? 1 : 0) + Math.floor(x), NOW); }
+    g.fillStyle = f;
+  }
+}
+function spruce(g, x, y, s){
+  const tiers = 7; g.beginPath(); g.moveTo(x, y - s);
+  for (let i = 1; i <= tiers; i++){ const ty = y - s + i * s * 0.88 / tiers, hw = s * 0.04 + i * s * 0.04; g.lineTo(x + hw, ty); g.lineTo(x + hw * 0.5, ty); }
+  g.lineTo(x + s * 0.03, y); g.lineTo(x - s * 0.03, y);
+  for (let i = tiers; i >= 1; i--){ const ty = y - s + i * s * 0.88 / tiers, hw = s * 0.04 + i * s * 0.04; g.lineTo(x - hw * 0.5, ty); g.lineTo(x - hw, ty); }
+  g.closePath(); g.fill();
+  if (jul){
+    const f = g.fillStyle, th = s * 0.88 / tiers; g.fillStyle = 'rgba(232,240,250,.88)';
+    g.beginPath();
+    for (let i = 1; i <= tiers; i++){ const ty = y - s + i * th, hw = s * 0.04 + i * s * 0.04;
+      g.moveTo(x - hw, ty); g.lineTo(x - hw * 0.1, ty - th * 0.85); g.lineTo(x + hw * 0.75, ty - th * 0.05); g.lineTo(x + hw * 0.05, ty - th * 0.45); g.lineTo(x - hw * 0.55, ty - th * 0.12); g.closePath(); }
+    g.fill();
+    g.fillStyle = f;
+  }
+}
+function decidTree(g, x, y, s, r){
+  g.fillRect(x - s * 0.035, y - s * 0.55, s * 0.07, s * 0.55);
+  g.lineWidth = s * 0.035; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(x, y - s * 0.4); g.lineTo(x - s * 0.16, y - s * 0.62); g.moveTo(x, y - s * 0.46); g.lineTo(x + s * 0.18, y - s * 0.66); g.stroke();
+  const blobs = [[0, -0.8, 0.3], [-0.24, -0.66, 0.22], [0.26, -0.7, 0.23], [-0.1, -1.0, 0.22], [0.14, -0.98, 0.2], [0.34, -0.86, 0.16], [-0.34, -0.82, 0.16]];
+  for (const [dx, dy, rr0] of blobs){ g.beginPath(); g.arc(x + dx * s, y + dy * s, rr0 * s * (0.9 + 0.2 * r), 0, 7); g.fill(); }
+  if (jul){
+    const f = g.fillStyle; g.fillStyle = 'rgba(236,240,250,.85)';
+    for (const [dx, dy, rr0] of blobs){ const rr = rr0 * s * (0.9 + 0.2 * r); g.beginPath(); g.ellipse(x + dx * s, y + dy * s - rr * 0.55, rr * 0.8, rr * 0.38, 0, Math.PI, 0); g.fill(); }
+    blobs.forEach(([dx, dy, rr0], j) => { if (j % 2) bulb(g, x + dx * s + rr0 * s * 0.3, y + dy * s + rr0 * s * 0.3, Math.max(1.4, s * 0.025), j + Math.floor(x), NOW); });
+    g.fillStyle = f;
+  }
+}
+function eucaTree(g, x, y, s, r, trunk, leaf1, leaf2){
+  /* Eukalyptus: lys, glatt stamme og luftig, uregelmessig krone */
+  const lean = (r - 0.5) * 0.25 * s;
+  g.strokeStyle = trunk; g.lineCap = 'round'; g.lineWidth = s * 0.055;
+  g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + lean * 0.3, y - s * 0.5, x + lean, y - s * 0.78); g.stroke();
+  g.lineWidth = s * 0.03;
+  g.beginPath(); g.moveTo(x + lean * 0.4, y - s * 0.5); g.quadraticCurveTo(x - s * 0.15, y - s * 0.62, x - s * 0.26, y - s * 0.8);
+  g.moveTo(x + lean * 0.6, y - s * 0.6); g.quadraticCurveTo(x + s * 0.2, y - s * 0.7, x + lean + s * 0.28, y - s * 0.86); g.stroke();
+  const lf = lean / s;
+  const blobs = [[lf - 0.12, -0.9, 0.2, 0.12], [-0.27, -0.84, 0.18, 0.11], [lf + 0.28, -0.9, 0.2, 0.12], [lf * 0.5, -1.04, 0.22, 0.13], [lf + 0.12, -0.8, 0.16, 0.09], [-0.12, -1.0, 0.16, 0.1], [lf + 0.3, -1.02, 0.14, 0.09]];
+  blobs.forEach(([dx, dy, rx, ry], j) => { g.fillStyle = j % 2 ? leaf1 : leaf2; g.beginPath(); g.ellipse(x + dx * s, y + dy * s, rx * s, ry * s, (j - 2) * 0.15, 0, 7); g.fill();
+    if (jul){ g.strokeStyle = 'rgba(240,248,255,.7)'; g.lineWidth = Math.max(1, s * 0.02); g.stroke(); g.fillStyle = 'rgba(240,248,255,.5)'; g.beginPath(); g.ellipse(x + dx * s, y + dy * s - ry * s * 0.5, rx * s * 0.7, ry * s * 0.35, (j - 2) * 0.15, Math.PI, 0); g.fill(); } });
+}
+/* Store eukalyptusgreiner som henger ned fra toppen (runde «silver dollar»-blader, vekselvis) */
+function eucaBranch(g, x, len, r, now){
+  const sway = Math.sin(now * 0.0011 + r * 6) * U * 0.25, bend = (r - 0.5) * len * 0.9, ex = x + bend + sway;
+  const pt = t => { const u = 1 - t; return [u * u * x + 2 * u * t * (x + bend * 0.2 + sway * 0.3) + t * t * ex, u * u * -10 + 2 * u * t * len * 0.55 + t * t * len]; };
+  g.strokeStyle = '#7d8f6c'; g.lineWidth = Math.max(1.5, U * 0.06); g.lineCap = 'round';
+  g.beginPath(); g.moveTo(x, -10); g.quadraticCurveTo(x + bend * 0.2 + sway * 0.3, len * 0.55, ex, len); g.stroke();
+  const n = Math.max(3, Math.floor(len / (U * 0.5)));
+  for (let i = 1; i <= n; i++){
+    const t = i / n, [px, py] = pt(t), side = i % 2 ? 1 : -1, lr = U * (0.3 + 0.22 * t);
+    const ang = side * (0.9 - 0.3 * t) + Math.sin(now * 0.002 + i + r * 5) * 0.08;
+    const lx = px + Math.sin(ang) * lr * 0.95, ly = py + Math.cos(ang) * lr * 0.95;
+    g.strokeStyle = '#7d8f6c'; g.lineWidth = Math.max(1, U * 0.03);
+    g.beginPath(); g.moveTo(px, py); g.lineTo(lx, ly); g.stroke();
+    g.fillStyle = jul ? (i % 3 === 0 ? '#d9f2d6' : i % 3 === 1 ? '#c3e8c4' : '#acdcb3') : (i % 3 === 0 ? '#c2ec9e' : i % 3 === 1 ? '#a3dc84' : '#8ccf6f');
+    g.beginPath(); g.ellipse(lx, ly, lr * 0.78, lr * 0.95, -ang, 0, 7); g.fill();
+    g.strokeStyle = jul ? 'rgba(255,255,255,.85)' : 'rgba(60,110,55,.5)'; g.stroke();
+    g.beginPath(); g.moveTo(lx - Math.sin(ang) * lr * 0.8, ly - Math.cos(ang) * lr * 0.8); g.lineTo(lx + Math.sin(ang) * lr * 0.8, ly + Math.cos(ang) * lr * 0.8); g.stroke();
+  }
+}
+function limeSun(g, x, y, r, a){
+  const gr = g.createRadialGradient(x, y, r * 0.8, x, y, r * 3);
+  gr.addColorStop(0, `rgba(235,255,190,${0.45 * a})`); gr.addColorStop(1, 'rgba(235,255,190,0)');
+  g.fillStyle = gr; g.fillRect(x - r * 3, y - r * 3, r * 6, r * 6);
+  g.fillStyle = `rgba(80,160,50,${a})`; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+  g.fillStyle = `rgba(240,252,214,${a})`; g.beginPath(); g.arc(x, y, r * 0.88, 0, 7); g.fill();
+  g.fillStyle = `rgba(190,236,120,${a})`; g.beginPath(); g.arc(x, y, r * 0.8, 0, 7); g.fill();
+  g.strokeStyle = `rgba(245,253,225,${a})`; g.lineWidth = Math.max(1, r * 0.07);
+  for (let i = 0; i < 10; i++){ const t = i * Math.PI / 5; g.beginPath(); g.moveTo(x + Math.cos(t) * r * 0.1, y + Math.sin(t) * r * 0.1); g.lineTo(x + Math.cos(t) * r * 0.78, y + Math.sin(t) * r * 0.78); g.stroke(); }
+}
+function ship(g, x, y, s, sail){
+  g.beginPath(); g.moveTo(x - s * 0.42, y - s * 0.1); g.lineTo(x + s * 0.45, y - s * 0.1); g.lineTo(x + s * 0.32, y + s * 0.02); g.lineTo(x - s * 0.34, y + s * 0.02); g.closePath(); g.fill();
+  g.fillRect(x - s * 0.13, y - s * 0.66, s * 0.025, s * 0.56); g.fillRect(x + s * 0.12, y - s * 0.54, s * 0.025, s * 0.44);
+  const f = g.fillStyle; g.fillStyle = sail;
+  g.beginPath(); g.moveTo(x - s * 0.1, y - s * 0.64); g.quadraticCurveTo(x + s * 0.08, y - s * 0.4, x - s * 0.1, y - s * 0.16); g.closePath(); g.fill();
+  g.beginPath(); g.moveTo(x + s * 0.15, y - s * 0.52); g.quadraticCurveTo(x + s * 0.32, y - s * 0.33, x + s * 0.15, y - s * 0.16); g.closePath(); g.fill();
+  if (jul){
+    const a = [x - s * 0.12, y - s * 0.66], b = [x + s * 0.13, y - s * 0.54], bow = [x + s * 0.45, y - s * 0.1], st = [x - s * 0.42, y - s * 0.1];
+    let n = 0; for (const [p0, p1] of [[st, a], [a, b], [b, bow]]) for (let t = 0.1; t < 1; t += 0.2) bulb(g, p0[0] + (p1[0] - p0[0]) * t, p0[1] + (p1[1] - p0[1]) * t, Math.max(1.3, s * 0.02), n++ + Math.floor(x), NOW);
+  }
+  g.fillStyle = f;
+}
+function sea(g, y0, top, bot, sunX, sunCol, off, now){
+  const gr = g.createLinearGradient(0, y0, 0, H); gr.addColorStop(0, top); gr.addColorStop(1, bot);
+  g.fillStyle = gr; g.fillRect(0, y0, W, H - y0);
+  for (let j = 0; j < 9; j++){
+    const y = y0 + 4 + j * j * H * 0.006 + j * H * 0.012, w = U * (1.2 - j * 0.06);
+    g.fillStyle = css(sunCol, 0.5 - j * 0.045); g.fillRect(sunX - w * (1 + Math.sin(now * 0.003 + j) * 0.3), y, w * 2, Math.max(1.5, H * 0.006));
+  }
+  g.strokeStyle = 'rgba(255,255,255,.14)'; g.lineWidth = 1.5;
+  for (let j = 0; j < 6; j++){ const y = y0 + 8 + j * H * 0.035, o = (off * (0.4 + j * 0.15)) % 60; g.beginPath(); for (let x = -o; x < W; x += 60){ g.moveTo(x, y); g.quadraticCurveTo(x + 15, y - 3, x + 30, y); } g.stroke(); }
+}
+function standBarrel(g, x, yb, w, h, body, hoop, lid){
+  g.fillStyle = body; g.beginPath();
+  g.moveTo(x - w * 0.42, yb); g.quadraticCurveTo(x - w * 0.56, yb - h / 2, x - w * 0.42, yb - h);
+  g.lineTo(x + w * 0.42, yb - h); g.quadraticCurveTo(x + w * 0.56, yb - h / 2, x + w * 0.42, yb); g.closePath(); g.fill();
+  g.fillStyle = hoop;
+  for (const t of [0.12, 0.34, 0.66, 0.88]){ const ww = w * (0.45 + 0.08 * (1 - Math.abs(t - 0.5) * 2)); g.fillRect(x - ww, yb - h * t - h * 0.03, ww * 2, h * 0.06); }
+  g.fillStyle = jul ? '#eef3f9' : lid; g.beginPath(); g.ellipse(x, yb - h, w * 0.42, h * (jul ? 0.11 : 0.08), 0, 0, 7); g.fill();
+}
+
+function vignette(g, col, a){
+  const w = Math.min(W, H) * 0.16, c0 = css(col, a), c1 = css(col, 0);
+  for (const [x0, y0, x1, y1, rx, ry, rw, rh] of [[0, 0, 0, w, 0, 0, W, w], [0, H, 0, H - w, 0, H - w, W, w], [0, 0, w, 0, 0, 0, w, H], [W, 0, W - w, 0, W - w, 0, w, H]]){
+    const gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, c0); gr.addColorStop(1, c1);
+    g.fillStyle = gr; g.fillRect(rx, ry, rw, rh);
+  }
+}
+function drawWorld(g, th, k, now){
+  const wd = WORLDS[th.k], sk = wd.sky;
+  const gr = g.createLinearGradient(0, 0, 0, H);
+  gr.addColorStop(0, sk[0]); gr.addColorStop(0.5, css(mix(sk[1], sk[2], 0.15 * k))); gr.addColorStop(1, css(mix(sk[2], [255, 255, 255], 0.12 * k)));
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  const o1 = D * U * 0.06, o2 = D * U * 0.2, o3 = D * U * 0.36;
+  WORLD_DRAW[th.k](g, k, now, o1, o2, o3);
+}
+const nearY = (x, off, base) => H * (base || 0.74) - H * 0.03 * Math.sin((x + off) * 0.0045) - H * 0.018 * Math.sin((x + off) * 0.013 + 1);
+function nearFill(g, col, off, base){
+  g.fillStyle = col; g.beginPath(); g.moveTo(-10, H + 10);
+  for (let x = -10; x <= W + 20; x += 16) g.lineTo(x, nearY(x, off, base));
+  g.lineTo(W + 20, H + 10); g.closePath(); g.fill();
+}
+const WORLD_DRAW = {
+  /* Sørlandsk sol, palmer og sanddyner */
+  mango(g, k, now, o1, o2){
+    rays(g, W * 0.7, H * 0.42, [255, 248, 170], 0.06 + 0.04 * k, now, 14);
+    sun(g, W * 0.7, H * 0.42, H * 0.14, mix([255, 250, 190], [255, 255, 255], 0.3 * k), 0.95);
+    birds(g, now, 'rgba(50,40,0,.7)', o2);
+    ridge(g, '#a48c08', H * 0.62, H * 0.08, 0.8, o1); if (jul) ridgeSnow(g, H * 0.62, H * 0.08, 0.8, o1);
+    ridge(g, '#6f5e06', H * 0.7, H * 0.05, 1.3, o1 * 2.5); if (jul) ridgeSnow(g, H * 0.7, H * 0.05, 1.3, o1 * 2.5);
+    nearFill(g, '#352c04', o2); if (jul) nearSnow(g, o2);
+    g.fillStyle = '#241e02'; g.strokeStyle = '#241e02';
+    cells(o2, U * 2.6, (x, i) => { const r = hash(i * 1.7 + 6); if (r < 0.3) return; palm(g, x + (hash(i * 3.1) - 0.5) * U, nearY(x, o2) + 3, U * (2.2 + hash(i * 5.3) * 1.8), hash(i * 7.7), true); });
+  },
+  /* Lime og eukalyptus: lysegrønt, limesol og store eukalyptusblader */
+  skogholt(g, k, now, o1, o2, o3){
+    limeSun(g, W * 0.8, H * 0.26, H * 0.085, 0.95);
+    ridge(g, '#7cc45c', H * 0.6, H * 0.09, 0.9, o1); if (jul) ridgeSnow(g, H * 0.6, H * 0.09, 0.9, o1);
+    ridge(g, '#4f9a39', H * 0.68, H * 0.06, 1.4, o1 * 2.5); if (jul) ridgeSnow(g, H * 0.68, H * 0.06, 1.4, o1 * 2.5);
+    nearFill(g, '#1d4a18', o2); if (jul) nearSnow(g, o2);
+    cells(o2, U * 2.8, (x, i) => { const r = hash(i * 1.3 + 2); if (r < 0.35) return; eucaTree(g, x, nearY(x, o2) + 3, U * (2.6 + hash(i * 5.1) * 1.6), hash(i * 7.3), '#e4e0d2', jul ? '#4f8a62' : '#2f7a2a', jul ? '#6aa57b' : '#46993c'); });
+    cells(o3, U * 6, (x, i) => { const r = hash(i * 2.9 + 1); if (r < 0.4) return; eucaBranch(g, x, H * (0.16 + 0.12 * hash(i * 4.7)), r, now); });
+  },
+  /* Villmark: granskog og mørk grønn */
+  villmark(g, k, now, o1, o2){
+    for (const s of STARS){ g.fillStyle = `rgba(220,235,255,${0.25 + 0.2 * Math.sin(now * 0.002 + s.ph)})`; g.beginPath(); g.arc(s.x * W, s.y * H * 0.7, s.r * 0.8, 0, 7); g.fill(); }
+    if (jul) aurora(g, now);
+    sun(g, W * 0.8, H * 0.17, H * 0.045, [225, 238, 255], 0.75);
+    ridge(g, '#0f3557', H * 0.5, H * 0.2, 1.0, o1); if (jul) ridgeSnow(g, H * 0.5, H * 0.2, 1.0, o1, U * 0.35);
+    g.fillStyle = '#0b2a1d';
+    cells(o1 * 2, U * 0.7, (x, i) => { spruce(g, x, ridgeY(x, o1 * 2, H * 0.64, H * 0.05, 1.6) + 2, U * (1.0 + hash(i * 3.7) * 0.8)); });
+    ridge(g, '#0b2a1d', H * 0.66, H * 0.05, 1.6, o1 * 2);
+    const fog = g.createLinearGradient(0, H * 0.52, 0, H * 0.74); fog.addColorStop(0, 'rgba(120,180,240,0)'); fog.addColorStop(0.5, `rgba(120,180,240,${0.16 + 0.1 * k})`); fog.addColorStop(1, 'rgba(120,180,240,0)');
+    g.fillStyle = fog; g.fillRect(0, H * 0.52, W, H * 0.22);
+    nearFill(g, '#06160c', o2); if (jul) nearSnow(g, o2);
+    g.fillStyle = '#04100a';
+    cells(o2, U * 1.15, (x, i) => { const r = hash(i * 1.9 + 3); if (r < 0.15) return; spruce(g, x + (hash(i * 2.3) - 0.5) * U * 0.6, nearY(x, o2) + 3, U * (2.4 + r * 2.4)); });
+  },
+  /* Lysning: lavendel og sandeltre – løvskog i fiolett, lys som faller inn */
+  lysning(g, k, now, o1, o2){
+    const gl = g.createRadialGradient(W * 0.78, H * 0.05, 10, W * 0.78, H * 0.05, H * 0.9);
+    gl.addColorStop(0, `rgba(255,200,130,${0.4 + 0.15 * k})`); gl.addColorStop(1, 'rgba(255,200,130,0)');
+    g.fillStyle = gl; g.fillRect(0, 0, W, H);
+    rays(g, W * 0.8, -H * 0.1, [255, 225, 185], 0.05 + 0.03 * k, now, 6, 0.9, 1.7);
+    g.fillStyle = '#6e3a66';
+    cells(o1, U * 1.1, (x, i) => { const y = ridgeY(x, o1, H * 0.6, H * 0.05, 1.2); g.beginPath(); g.arc(x, y, U * (0.8 + hash(i * 2.2) * 0.6), 0, 7); g.fill(); });
+    ridge(g, '#6e3a66', H * 0.62, H * 0.05, 1.2, o1); if (jul) ridgeSnow(g, H * 0.62, H * 0.05, 1.2, o1);
+    g.fillStyle = '#4a2352'; g.strokeStyle = '#4a2352';
+    cells(o1 * 2.5, U * 2.2, (x, i) => { if (hash(i * 1.1) < 0.4) return; decidTree(g, x, ridgeY(x, o1 * 2.5, H * 0.7, H * 0.03, 1.5) + 2, U * (1.8 + hash(i * 3.3))); });
+    ridge(g, '#4a2352', H * 0.7, H * 0.03, 1.5, o1 * 2.5); if (jul) ridgeSnow(g, H * 0.7, H * 0.03, 1.5, o1 * 2.5);
+    nearFill(g, '#2a1230', o2); if (jul) nearSnow(g, o2);
+    g.fillStyle = '#2a1230'; g.strokeStyle = '#2a1230';
+    cells(o2, U * 3.2, (x, i) => { const r = hash(i * 1.7 + 4); if (r < 0.4) return; decidTree(g, x, nearY(x, o2) + 3, U * (2.8 + hash(i * 5.3) * 1.6), hash(i * 7.7)); });
+    for (let x = -10, j = 0; x < W + 10; x += U * 0.32, j++){
+      const y = nearY(x, o2) + U * 0.15, h = U * (0.34 + 0.12 * hash(j + Math.floor(o2 / (U * 0.32))));
+      g.fillStyle = j % 3 === 0 ? '#c4a8f2' : j % 3 === 1 ? '#9b7fd1' : '#7d5fc0';
+      g.beginPath(); g.ellipse(x - (o2 % (U * 0.32)), y - h * 0.6, U * 0.07, h * 0.6, 0, 0, 7); g.fill();
+      if (jul){ g.fillStyle = 'rgba(240,244,252,.92)'; g.beginPath(); g.ellipse(x - (o2 % (U * 0.32)), y - h * 1.12, U * 0.075, U * 0.05, 0, 0, 7); g.fill(); }
+    }
+  },
+  /* Rum and Spice: sydlandsk og krydret, blått hav og rød solnedgang */
+  rum(g, k, now, o1, o2){
+    sun(g, W * 0.72, H * 0.52, H * 0.1, [255, 130, 60], 0.95);
+    birds(g, now, 'rgba(2,24,43,.65)', o2);
+    ridge(g, '#0a4f7d', H * 0.6, H * 0.06, 1.2, o1); if (jul) ridgeSnow(g, H * 0.6, H * 0.06, 1.2, o1, U * 0.12);
+    sea(g, H * 0.62, '#0a92c8', '#03304d', W * 0.72, [255, 130, 60], o2, now);
+    if (jul) iceFloes(g, H * 0.62, o2 * 0.8);
+    g.fillStyle = '#022238'; g.strokeStyle = '#022238';
+    cells(o2, U * 6, (x, i) => {
+      const r = hash(i * 1.37), xx = x + hash(i * 2.9) * U * 3;
+      if (r < 0.4) ship(g, xx, H * 0.62 + 6, U * (2 + hash(i * 4.4)), '#c8492b');
+      else if (r < 0.8){ g.beginPath(); g.ellipse(xx, H * 0.63, U * 1.8, U * 0.4, 0, Math.PI, 0); g.fill(); if (jul){ g.fillStyle = 'rgba(236,242,250,.9)'; g.beginPath(); g.ellipse(xx, H * 0.63 - U * 0.3, U * 1.2, U * 0.12, 0, Math.PI, 0); g.fill(); g.fillStyle = '#022238'; } palm(g, xx - U * 0.3, H * 0.62, U * 2.3, hash(i * 6.1), true); palm(g, xx + U * 0.6, H * 0.625, U * 1.7, hash(i * 3.6), false); }
+    });
+  },
+  /* Casks and Cubans: brygge med tønner i solnedgang */
+  casks(g, k, now, o1, o2){
+    sun(g, W * 0.74, H * 0.6, H * 0.12, [255, 180, 90], 0.9);
+    g.fillStyle = '#3a1d07';
+    cells(o1 * 2, U * 2.6, (x, i) => {
+      const r = hash(i * 1.9); if (r < 0.25) return;
+      const w = U * (1.6 + r), h = U * (0.9 + hash(i * 3.3) * 1.2), y = H * 0.64;
+      g.fillStyle = '#3a1d07'; g.fillRect(x, y - h, w, h);
+      g.beginPath(); g.moveTo(x - U * 0.1, y - h); g.lineTo(x + w / 2, y - h - U * 0.6); g.lineTo(x + w + U * 0.1, y - h); g.closePath(); g.fill();
+      if (jul){
+        g.strokeStyle = 'rgba(236,242,250,.92)'; g.lineWidth = U * 0.12; g.lineJoin = 'round'; g.beginPath(); g.moveTo(x - U * 0.1, y - h - U * 0.03); g.lineTo(x + w / 2, y - h - U * 0.63); g.lineTo(x + w + U * 0.1, y - h - U * 0.03); g.stroke();
+        for (let j = 0; j <= 6; j++) bulb(g, x + w * j / 6, y - h + U * 0.08, Math.max(1.3, U * 0.05), j + i, now);
+        g.fillStyle = '#3a1d07';
+      }
+      g.fillStyle = 'rgba(255,190,100,.7)';
+      for (let j = 0; j < 3; j++) if (hash(i * 7 + j) > 0.4) g.fillRect(x + w * (0.2 + j * 0.25), y - h * 0.6, U * 0.18, U * 0.22);
+    });
+    sea(g, H * 0.64, '#3a1f0a', '#120801', W * 0.74, [255, 180, 90], o2, now);
+    // bryggen
+    const dy = H * 0.73, pc = '#1f1004';
+    g.fillStyle = pc;
+    cells(o2, U * 2.4, x => { g.fillRect(x - U * 0.1, dy, U * 0.2, H - dy); });
+    g.fillStyle = '#2b1606'; g.fillRect(0, dy - H * 0.02, W, H * 0.035);
+    if (jul){ g.fillStyle = 'rgba(236,242,250,.9)'; g.fillRect(0, dy - H * 0.026, W, H * 0.012); }
+    g.strokeStyle = 'rgba(0,0,0,.4)'; g.lineWidth = 1;
+    cells(o2, U * 0.8, x => { g.beginPath(); g.moveTo(x, dy - H * 0.02); g.lineTo(x, dy + H * 0.015); g.stroke(); });
+    cells(o2, U * 3.4, (x, i) => {
+      const r = hash(i * 2.3 + 1);
+      if (r < 0.2){ // lykt
+        g.fillStyle = pc; g.fillRect(x - U * 0.05, dy - H * 0.02 - U * 1.6, U * 0.1, U * 1.6);
+        sun(g, x, dy - H * 0.02 - U * 1.7, U * 0.14, [255, 200, 120], 0.9); return;
+      }
+      if (jul && r < 0.35){ xmasTree(g, x, dy - H * 0.02, U * 2.4, now, i); return; }
+      if (r < 0.35) return;
+      const n = 2 + Math.floor(hash(i * 5.1) * 3), bw = U * 0.62, bh = U * 0.8, base = dy - H * 0.02;
+      for (let j = 0; j < n; j++) standBarrel(g, x + (j - (n - 1) / 2) * bw * 1.02, base, bw, bh, '#5e3712', '#22150a', '#7d4e22');
+      if (n >= 3 && r > 0.6) for (let j = 0; j < n - 1; j++) standBarrel(g, x + (j - (n - 2) / 2) * bw * 1.02, base - bh, bw, bh, '#6b3f14', '#22150a', '#8a5a2a');
+    });
+  }
+};
+
+/* ---------- Juletema ---------- */
+/* TEMA styrer hvilken utgave som vises:
+   'auto'   = juletema fra 1. desember til og med 6. januar, ellers vanlig (standard)
+   'jul'    = alltid juletema
+   'vanlig' = alltid den vanlige utgaven
+   Den vanlige utgaven er uendret; alt som er jul, ligger bak «if (jul)». */
+const TEMA = 'auto';
+/* Temavelgeren på startskjermen vises bare i forhåndsvisningen i Claude, eller med #test bak adressen */
+const TESTMODUS = /claude|localhost|127\.0\.0\.1/.test(location.hostname) || location.protocol === 'file:' || location.hash === '#test';
+const MAN_VANLIG = 'A';                       // mannen i den vanlige utgaven (A fjellmann eller C løper)
+let jul = false, temaValg = TEMA;
+const erJuletid = d => d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6);
+function setTema(v){
+  temaValg = v; jul = v === 'jul' || (v === 'auto' && erJuletid(new Date()));
+  document.body.classList.toggle('jul', jul);
+  MAN_STYLE = jul ? 'B' : MAN_VANLIG;
+  if (U && STAR.spr) makeSprites();
+  slotMode = '';
+}
+const JULLYS = [[232, 38, 46], [40, 170, 90], [246, 196, 70], [120, 190, 255]];
+const JULFARGER = ['#e3262e', '#1f9d55', '#f2c14e', '#ffffff'];
+
+/* Snøfall i to lag: lette fnugg bak ting og figurer, noen få større foran */
+const FLAKES = Array.from({length: 96}, (_, i) => ({x: hash(i * 1.31 + 0.2), y: hash(i * 2.17 + 0.7), r: 0.7 + hash(i * 3.7) * 1.5, sp: hash(i * 5.3), ph: hash(i * 7.9) * 6.28, front: i % 5 === 0}));
+function drawSnow(g, now, front){
+  if (!jul) return;
+  const t = now * 0.001, k = Math.max(1, U / 34);
+  g.fillStyle = front ? 'rgba(255,255,255,.5)' : 'rgba(255,255,255,.8)';
+  for (const f of FLAKES){
+    if (f.front !== front) continue;
+    const z = front ? 1.7 : 0.55 + f.sp * 0.6;
+    let x = (f.x * W * 1.2 - D * U * 0.07 * z - t * 14 * z + Math.sin(t * 0.9 + f.ph) * 12) % (W * 1.2); if (x < 0) x += W * 1.2; x -= W * 0.1;
+    let y = (f.y * H * 1.15 + t * (16 + 26 * f.sp) * z) % (H * 1.15); y -= H * 0.08;
+    g.beginPath(); g.arc(x, y, f.r * z * k, 0, 7); g.fill();
+  }
+}
+/* Lyspærer i julefarger som blinker rolig (godt under 3 blink i sekundet) */
+function bulb(g, x, y, r, i, now){
+  const c = JULLYS[((i % 4) + 4) % 4], a = 0.7 + 0.3 * Math.sin(now * 0.0035 + i * 1.7);
+  g.fillStyle = css(c, 0.28 * a); g.beginPath(); g.arc(x, y, r * 2.6, 0, 7); g.fill();
+  g.fillStyle = css(mix(c, [255, 255, 255], 0.35), a); g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+}
+/* Snø på toppen av en ås: ujevn nedre kant, mest snø på toppene */
+function snowBand(g, yf, off, w, peak){
+  const xs = []; for (let x = -12; x <= W + 24; x += 12) xs.push(x);
+  let mn = Infinity, mx = -Infinity; for (const x of xs){ const y = yf(x); mn = Math.min(mn, y); mx = Math.max(mx, y); }
+  g.fillStyle = 'rgba(236,242,250,.93)'; g.beginPath();
+  xs.forEach((x, i) => { const y = yf(x) - 1; i ? g.lineTo(x, y) : g.moveTo(x, y); });
+  for (let i = xs.length - 1; i >= 0; i--){
+    const x = xs[i], X = (x + off) * 0.01, y = yf(x), p = peak ? Math.max(0, 1 - (y - mn) / Math.max(1, mx - mn)) : 0.5;
+    const d = w * (0.35 + 0.65 * p * (peak ? 1.6 : 1)) * (0.55 + 0.3 * Math.sin(X * 3.1) + 0.25 * Math.abs(Math.sin(X * 9.7)));
+    g.lineTo(x, y + d);
+  }
+  g.closePath(); g.fill();
+}
+function ridgeSnow(g, base, amp, f, off, w){ snowBand(g, x => ridgeY(x, off, base, amp, f), off, w || U * 0.22, !!w); }
+function nearSnow(g, off, base){ snowBand(g, x => nearY(x, off, base), off, U * 0.24, false); }
+/* Nordlys: grønne og blå bånd som bølger sakte (én gradient per bånd, så det går fort) */
+function aurora(g, now){
+  const t = now * 0.00025;
+  for (let j = 0; j < 3; j++){
+    const col = [[60, 230, 150], [80, 200, 255], [150, 120, 255]][j], y0 = H * (0.1 + j * 0.06), amp = H * (0.05 + 0.02 * j), hgt = H * (0.2 - j * 0.03);
+    const yy = x => y0 + Math.sin(x * 0.0045 + t * (1 + j * 0.4) + j * 2) * amp + Math.sin(x * 0.011 - t * 1.7 + j) * amp * 0.3;
+    const gr = g.createLinearGradient(0, y0 - amp * 1.3, 0, y0 + amp * 1.3 + hgt);
+    gr.addColorStop(0, css(col, 0)); gr.addColorStop(0.2, css(col, 0.3)); gr.addColorStop(0.55, css(col, 0.14)); gr.addColorStop(1, css(col, 0));
+    g.fillStyle = gr; g.beginPath();
+    for (let x = -20; x <= W + 20; x += 24) x === -20 ? g.moveTo(x, yy(x)) : g.lineTo(x, yy(x));
+    for (let x = W + 20; x >= -20; x -= 24) g.lineTo(x, yy(x) + hgt * (0.75 + 0.25 * Math.sin(x * 0.02 + t * 2 + j)));
+    g.closePath(); g.fill();
+  }
+}
+/* Isflak på havet */
+function iceFloes(g, y0, off){
+  cells(off, U * 3.2, (x, i) => {
+    if (hash(i * 4.1) < 0.35) return;
+    const y = y0 + H * (0.03 + 0.25 * hash(i * 2.7)), w = U * (0.8 + hash(i * 1.9) * 1.4) * (0.6 + (y - y0) / H * 2);
+    g.fillStyle = 'rgba(230,242,252,.9)'; g.beginPath(); g.moveTo(x - w, y); g.lineTo(x - w * 0.6, y - w * 0.12); g.lineTo(x + w * 0.7, y - w * 0.1); g.lineTo(x + w, y); g.lineTo(x + w * 0.5, y + w * 0.06); g.lineTo(x - w * 0.7, y + w * 0.05); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(150,190,220,.5)'; g.fillRect(x - w * 0.8, y + w * 0.01, w * 1.6, Math.max(1, w * 0.04));
+  });
+}
+/* Pyntet juletre med stjerne */
+function xmasTree(g, x, y, s, now, i0){
+  g.fillStyle = '#3a2210'; g.fillRect(x - s * 0.05, y - s * 0.14, s * 0.1, s * 0.14);
+  g.fillStyle = '#16502c'; spruce(g, x, y - s * 0.1, s);
+  for (let i = 0; i < 9; i++){ const t = 0.25 + (i / 9) * 0.65, hw = s * 0.04 + t * s * 0.3; bulb(g, x + (hash(i * 3.3 + i0) - 0.5) * hw * 1.4, y - s * 0.1 - s + t * s * 0.88, Math.max(1.5, s * 0.025), i + i0, now); }
+  const sx0 = x, sy0 = y - s * 1.12, r = s * 0.08;
+  g.fillStyle = '#ffd447'; g.beginPath(); for (let i = 0; i < 10; i++){ const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; g.lineTo(sx0 + Math.cos(a) * rr, sy0 + Math.sin(a) * rr); } g.closePath(); g.fill();
+}
+/* Snømann (tar plassen til den spisse steinen i juletemaet). Samme treffsirkler som steinen. */
+function drawSnowman(g, x, y, seed, now){
+  g.save(); g.translate(x, y); g.scale(U, U);
+  g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(0.25, 0.06, 0.8, 0.14, 0, 0, 7); g.fill();
+  const ball = (cx, cy, r) => { g.beginPath(); g.arc(cx, cy, r, 0, 7); g.lineWidth = 0.06; g.strokeStyle = '#1a1d22'; g.stroke(); const gr = g.createRadialGradient(cx - r * 0.35, cy - r * 0.4, r * 0.1, cx, cy, r); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.7, '#e6eef7'); gr.addColorStop(1, '#b9c8d8'); g.fillStyle = gr; g.fill(); };
+  // pinnearmer
+  g.strokeStyle = '#4a2e18'; g.lineWidth = 0.05; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(-0.3, -1.15); g.lineTo(-0.75, -1.45); g.moveTo(-0.62, -1.37); g.lineTo(-0.7, -1.55); g.moveTo(0.32, -1.15); g.lineTo(0.72, -1.38); g.moveTo(0.6, -1.31); g.lineTo(0.7, -1.5); g.stroke();
+  ball(0, -0.5, 0.56); ball(0.02, -1.12, 0.41); ball(0.03, -1.55, 0.27);
+  // skjerf
+  g.fillStyle = '#d42a2f'; g.strokeStyle = '#1a1d22'; g.lineWidth = 0.035;
+  g.beginPath(); g.ellipse(0.02, -1.36, 0.3, 0.07, 0, 0, 7); g.fill(); g.stroke();
+  const fl = Math.sin(now * 0.004 + seed) * 0.04;
+  g.beginPath(); g.moveTo(-0.12, -1.36); g.lineTo(-0.34, -1.12 + fl); g.lineTo(-0.22, -1.08 + fl); g.lineTo(-0.02, -1.32); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = '#f4f4f4'; g.fillRect(-0.3, -1.15 + fl, 0.1, 0.03);
+  // knapper, øyne, gulrotnese (vender mot ulven)
+  g.fillStyle = '#1a1d22';
+  for (const yy of [-1.22, -1.06, -0.9]) { g.beginPath(); g.arc(-0.06, yy, 0.035, 0, 7); g.fill(); }
+  g.beginPath(); g.arc(-0.08, -1.6, 0.028, 0, 7); g.arc(0.06, -1.61, 0.028, 0, 7); g.fill();
+  g.fillStyle = '#f07a1a'; g.beginPath(); g.moveTo(-0.02, -1.55); g.lineTo(-0.3, -1.5); g.lineTo(-0.02, -1.5); g.closePath(); g.fill();
+  // liten nisselue
+  g.fillStyle = '#d42a2f'; g.strokeStyle = '#1a1d22'; g.lineWidth = 0.035;
+  g.beginPath(); g.moveTo(-0.2, -1.7); g.quadraticCurveTo(0.02, -1.98, 0.3, -1.84); g.quadraticCurveTo(0.12, -1.76, 0.24, -1.7); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = '#f6f6f4'; g.beginPath(); g.ellipse(0.03, -1.71, 0.24, 0.05, 0, 0, 7); g.fill(); g.stroke();
+  g.beginPath(); g.arc(0.32, -1.84, 0.06, 0, 7); g.fill(); g.stroke();
+  g.restore();
+}
+/* Pakker som nissen mister når han blir tatt */
+let gifts = [];
+function dropGifts(w){
+  const cols = [['#d42a2f', '#f2c14e'], ['#1f8a4c', '#e3262e'], ['#f2c14e', '#d42a2f']];
+  const v = speedNow();   // pakkene har farten til nissen, så de flyr videre ved siden av ulven før de lander
+  for (let i = 0; i < 3; i++) gifts.push({w: w + (i - 1) * 0.3, y: gY(w) - 1.1 - i * 0.15, vw: v * 0.55 + (i - 1) * 1.4, vy: -3 - i * 1.3, rot: 0, vr: (i - 1) * 5 + 3, s: 0.6 - i * 0.07, c: cols[i], t: 0, rest: false});
+}
+function updateGifts(dt){
+  for (const p of gifts){
+    p.t += dt; if (p.rest) continue;
+    p.vy += 22 * dt; p.w += p.vw * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+    const gy = gY(p.w) - p.s * 0.5;
+    if (p.y > gy){ p.y = gy; if (p.vy > 4){ p.vy *= -0.35; p.vw *= 0.45; p.vr *= 0.4; } else { p.rest = true; p.rot = Math.atan(gSlope(p.w)); } }
+  }
+  gifts = gifts.filter(p => p.t < 9 && sx(p.w) > -U * 3);
+}
+function drawGifts(g){
+  for (const p of gifts){
+    g.save(); g.translate(sx(p.w), sy(p.y)); g.rotate(p.rot); g.scale(U, U);
+    const s = p.s;
+    g.fillStyle = p.c[0]; g.strokeStyle = '#141414'; g.lineWidth = 0.04;
+    g.beginPath(); g.rect(-s / 2, -s * 0.42, s, s * 0.84); g.fill(); g.stroke();
+    g.fillStyle = p.c[1]; g.fillRect(-s * 0.08, -s * 0.42, s * 0.16, s * 0.84); g.fillRect(-s / 2, -s * 0.06, s, s * 0.12);
+    g.beginPath(); g.ellipse(-s * 0.14, -s * 0.5, s * 0.15, s * 0.09, 0.5, 0, 7); g.ellipse(s * 0.14, -s * 0.5, s * 0.15, s * 0.09, -0.5, 0, 7); g.fill(); g.stroke();
+    g.restore();
+  }
+}
+/* Rødt skjerf rundt halsen på ulven, med to flagrende ender */
+function drawScarf(g, P){
+  const {sh} = P, B = headPt(P, -0.1, -0.1), C = headPt(P, 0.02, 0.12);
+  const q = (a, c, b, t) => ({x: (1 - t) * (1 - t) * a.x + 2 * (1 - t) * t * c.x + t * t * b.x, y: (1 - t) * (1 - t) * a.y + 2 * (1 - t) * t * c.y + t * t * b.y});
+  const T = q({x: sh.x - 0.04, y: -0.29}, {x: sh.x + 0.16, y: -0.4}, B, 0.42), F = q({x: sh.x + 0.22, y: 0.02}, {x: sh.x + 0.32, y: 0.0}, C, 0.42);
+  const now = performance.now() * 0.001, dx = F.x - T.x, dy = F.y - T.y, L = Math.hypot(dx, dy), nx = dx / L, ny = dy / L;
+  // endene som blafrer bakover
+  for (let e = 0; e < 2; e++){
+    const pts = [];
+    for (let i = 0; i <= 6; i++){ const t = i / 6; pts.push({x: T.x - 0.03 - t * (0.62 - e * 0.1), y: T.y - 0.02 + t * (0.05 + e * 0.06) + Math.sin(now * 13 - t * 5 + e * 1.3) * 0.05 * t}); }
+    g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p.x, p.y - 0.045 * (1 - i / 9)) : g.moveTo(p.x, p.y - 0.05));
+    for (let i = pts.length - 1; i >= 0; i--) g.lineTo(pts[i].x, pts[i].y + 0.045 * (1 - i / 9));
+    g.closePath(); g.fillStyle = e ? '#a8141b' : '#d42a2f'; g.fill(); g.strokeStyle = WC.line; g.lineWidth = 0.025; g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 0.022; g.beginPath(); const p4 = pts[4]; g.moveTo(p4.x, p4.y - 0.035); g.lineTo(p4.x, p4.y + 0.035); g.stroke();
+  }
+  // båndet rundt halsen
+  g.lineCap = 'round';
+  g.strokeStyle = WC.line; g.lineWidth = 0.15; g.beginPath(); g.moveTo(T.x - nx * 0.03, T.y - ny * 0.03); g.lineTo(F.x + nx * 0.02, F.y + ny * 0.02); g.stroke();
+  g.strokeStyle = '#d42a2f'; g.lineWidth = 0.11; g.stroke();
+  g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 0.02; g.lineCap = 'butt';
+  g.beginPath(); g.moveTo(T.x + (F.x - T.x) * 0.3 - ny * 0.05, T.y + (F.y - T.y) * 0.3 + nx * 0.05); g.lineTo(T.x + (F.x - T.x) * 0.3 + ny * 0.05, T.y + (F.y - T.y) * 0.3 - nx * 0.05);
+  g.moveTo(T.x + (F.x - T.x) * 0.65 - ny * 0.05, T.y + (F.y - T.y) * 0.65 + nx * 0.05); g.lineTo(T.x + (F.x - T.x) * 0.65 + ny * 0.05, T.y + (F.y - T.y) * 0.65 - nx * 0.05); g.stroke();
+}
+/* Rød sløyfe på medaljen */
+function drawBow(g){
+  g.save(); g.translate(0, -0.4);
+  g.fillStyle = '#d42a2f'; g.strokeStyle = '#0a0a0a'; g.lineWidth = 0.025;
+  g.beginPath(); g.moveTo(-0.02, 0.02); g.lineTo(-0.12, 0.16); g.lineTo(-0.06, 0.15); g.lineTo(-0.04, 0.2); g.lineTo(0.02, 0.03); g.closePath(); g.fill(); g.stroke();
+  g.beginPath(); g.moveTo(0.02, 0.02); g.lineTo(0.12, 0.16); g.lineTo(0.06, 0.15); g.lineTo(0.04, 0.2); g.lineTo(-0.02, 0.03); g.closePath(); g.fill(); g.stroke();
+  g.beginPath(); g.ellipse(-0.1, -0.02, 0.1, 0.06, 0.35, 0, 7); g.fill(); g.stroke();
+  g.beginPath(); g.ellipse(0.1, -0.02, 0.1, 0.06, -0.35, 0, 7); g.fill(); g.stroke();
+  g.fillStyle = '#a8141b'; g.beginPath(); g.ellipse(0, 0, 0.045, 0.045, 0, 0, 7); g.fill(); g.stroke();
+  g.restore();
+}
+
+/* Bjeller i takt med låten: lages én gang og blandes inn i musikken, så de alltid følger takten
+   (også når musikken går fortere i ultramodus). Takten er målt i låten: 144,05 slag i minuttet. */
+const BEAT = 0.4165085, BAR0 = 0.40935;
+function bellHit(sr){
+  const n = Math.round(0.24 * sr), out = new Float32Array(n);
+  for (const [m, dl, a0] of [[1, 0, 1], [1.071, 0.005, 0.8], [0.943, 0.011, 0.7]]){
+    const o = Math.round(dl * sr);
+    for (const [f, a, tau] of [[2630, 1, 0.09], [3920, 0.6, 0.07], [5410, 0.45, 0.05], [7020, 0.3, 0.04], [8810, 0.2, 0.03]]){
+      const w = 2 * Math.PI * f * m / sr, ph = Math.random() * 6.28;
+      for (let i = 0; i + o < n; i++) out[i + o] += a0 * a * Math.sin(w * i + ph) * Math.exp(-i / sr / tau);
+    }
+  }
+  let prev = 0;
+  for (let i = 0; i < n; i++){ const r = Math.random() * 2 - 1, v = (r - prev) * Math.exp(-i / sr / 0.018); prev = r; out[i] += v * 1.2; }
+  let pk = 0; for (let i = 0; i < n; i++) pk = Math.max(pk, Math.abs(out[i]));
+  for (let i = 0; i < n; i++) out[i] /= pk;
+  return out;
+}
+function addBells(buf, dl){
+  const sr = buf.sampleRate, chs = [...Array(buf.numberOfChannels)].map((_, i) => buf.getChannelData(i));
+  const hits = [bellHit(sr), bellHit(sr), bellHit(sr)];
+  const t0 = BAR0 - 0.004 + dl, last = SND.le - 0.05;
+  for (let k = 0; ; k++){
+    const t = t0 + k * BEAT / 2; if (t > last) break;
+    const bar = Math.floor(k / 8), on = k % 2 === 0;
+    if (bar < 4 && !on) continue;                                   // introen: bare på slagene
+    const v = (bar < 4 ? 0.06 : on ? 0.11 : 0.065) * (k % 8 === 0 ? 1.15 : 1);
+    const h = hits[k % 3], s0 = Math.round(t * sr), pan = k % 2 ? [0.75, 1] : [1, 0.75];
+    chs.forEach((ch, c) => { const pv = v * (chs.length > 1 ? pan[c] : 1); for (let i = 0; i < h.length && s0 + i < ch.length; i++) ch[s0 + i] += h[i] * pv; });
+  }
+}
+
+/* ---------- Bakken (forgrunn) ---------- */
+let groundPts = [];
+function drawGround(g, th){
+  const step = 10, pts = groundPts = [];
+  for (let x = -step; x <= W + step; x += step) pts.push([x, sy(gY(D + (x - WX) / U))]);
+  g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
+  for (const p of pts) g.lineTo(p[0], p[1]);
+  g.lineTo(W + step, H + 10); g.lineTo(-step, H + 10); g.closePath();
+  const gr = g.createLinearGradient(0, 0, 0, H);
+  const wd = WORLDS[th.k];
+  gr.addColorStop(0, css(mix(wd.ground, [22, 22, 22], 0.35))); gr.addColorStop(1, '#070707');
+  g.fillStyle = gr; g.fill();
+  for (const [dy, a] of [[1.1, 0.07], [2.3, 0.05], [3.8, 0.04]]){ g.save(); g.translate(0, U * dy); g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (const p of pts) g.lineTo(p[0], p[1]); g.strokeStyle = css(wd.accent, a); g.lineWidth = Math.max(1, U * 0.05); g.stroke(); g.restore(); }
+  g.save(); g.translate(0, U * 0.22);
+  g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (const p of pts) g.lineTo(p[0], p[1]);
+  g.strokeStyle = css(wd.accent, 0.35); g.lineWidth = Math.max(1.5, U * 0.06); g.stroke(); g.restore();
+  g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (const p of pts) g.lineTo(p[0], p[1]);
+  g.strokeStyle = '#e1e2e5'; g.lineWidth = Math.max(2, U * 0.09); g.lineJoin = 'round'; g.stroke();
+  if (jul){
+    g.beginPath(); g.moveTo(pts[0][0], pts[0][1] - U * 0.05);
+    for (const p of pts) g.lineTo(p[0], p[1] - U * 0.05);
+    for (let i = pts.length - 1; i >= 0; i--){ const p = pts[i], w = D + (p[0] - WX) / U; g.lineTo(p[0], p[1] + U * (0.24 + 0.07 * Math.sin(w * 1.7) + 0.04 * Math.sin(w * 4.3))); }
+    g.closePath();
+    const sg = g.createLinearGradient(0, pts[0][1] - U, 0, pts[pts.length - 1][1] + U); sg.addColorStop(0, '#f4f8fc'); sg.addColorStop(1, '#dde8f3'); g.fillStyle = sg; g.fill();
+    g.strokeStyle = 'rgba(150,180,210,.6)'; g.lineWidth = Math.max(1, U * 0.03); g.stroke();
+  }
+  // gresstuster og steiner langs kanten
+  const w0 = Math.floor(D - WX / U - 1), w1 = Math.ceil(D + (W - WX) / U + 1);
+  g.strokeStyle = 'rgba(200,203,208,.55)'; g.lineWidth = Math.max(1, U * 0.035); g.lineCap = 'round';
+  if (jul){
+    for (let w = w0; w <= w1; w += 1){ const r = hash(w * 0.917); if (r < 0.55) continue; const x = sx(w + 0.5), y = sy(gY(w + 0.5)) - U * 0.04;
+      g.fillStyle = '#f6f9fd'; g.beginPath(); g.ellipse(x, y, U * (0.18 + 0.12 * r), U * (0.08 + 0.05 * r), Math.atan(gSlope(w)), Math.PI, 0); g.fill();
+      if (r > 0.9){ g.strokeStyle = '#4a3322'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + U * 0.1, y - U * 0.35); g.moveTo(x + U * 0.05, y - U * 0.18); g.lineTo(x + U * 0.17, y - U * 0.26); g.stroke(); } }
+    return;
+  }
+  for (let w = w0; w <= w1; w += 1){
+    const r = hash(w * 0.917);
+    if (r < 0.45) continue;
+    const x = sx(w + 0.5), y = sy(gY(w + 0.5)) - U * 0.03;
+    if (r < 0.85){ g.beginPath(); for (const a of [-0.5, 0, 0.45]){ g.moveTo(x, y); g.lineTo(x + Math.sin(a) * U * 0.22, y - Math.cos(a) * U * 0.24); } g.stroke(); }
+    else { g.fillStyle = '#2a2c30'; g.beginPath(); g.ellipse(x, y + U * 0.02, U * 0.16, U * 0.09, 0, Math.PI, 0); g.fill(); }
+  }
+}
+
+/* ---------- Steiner ---------- */
+function stonePoly(seed, b){
+  const [cx, cy, rx, ry, tip] = b, pts = [];
+  for (let i = 0; i < 11; i++){
+    const a = i / 11 * Math.PI * 2 + 0.2, up = Math.max(0, -Math.sin(a)), j = tip ? 0.92 + 0.13 * hash(seed + i * 3.7) : 0.85 + 0.3 * hash(seed + i * 3.7);
+    pts.push([cx + Math.cos(a) * rx * j * (1 - 0.55 * tip * up * up) - 0.12 * tip * up * up, cy + Math.sin(a) * ry * j * (1 + 0.22 * tip * up)]);
+  }
+  return pts;
+}
+function drawStones(g, th){
+  const wd = WORLDS[th.k], [base, light, dark, moss] = wd.stone;
+  const st = items.filter(it => it.s === STONE && !it.taken);
+  if (!st.length || !groundPts.length) return;
+  g.save();
+  // bare det som er over bakken vises – resten er gravd ned
+  g.beginPath(); g.moveTo(-20, -20); g.lineTo(W + 20, -20);
+  for (let i = groundPts.length - 1; i >= 0; i--) g.lineTo(groundPts[i][0], groundPts[i][1] + U * 0.1);
+  g.closePath(); g.clip();
+  for (const it of st){
+    const T = STONE_TYPES[it.type || 0];
+    const x = sx(it.w); if (x < -U * 3 || x > W + U * 3) continue;
+    if (jul && it.type === 1){ drawSnowman(g, x, sy(gY(it.w)) + U * 0.08, it.seed, NOW); continue; }
+    const y = sy(gY(it.w)), ang = Math.atan(gSlope(it.w));
+    g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(x + U * 0.3, y + U * 0.14, U * (T.hw + 0.1), U * 0.26, ang, 0, 7); g.fill();
+    g.save(); g.translate(x, y); g.rotate(ang); g.scale(U, U);
+    T.blobs.forEach((b, bi) => {
+      const [cx, cy, rx, ry, tip] = b, poly = stonePoly(it.seed + bi * 17.3, b), Q = (u, v) => [cx + u * rx, cy + v * ry];
+      const path = () => { g.beginPath(); poly.forEach((p, i) => { const q = poly[(i + 1) % poly.length], mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2; if (i === 0) g.moveTo(mx, my); else g.quadraticCurveTo(p[0], p[1], mx, my); }); const p0 = poly[0], q0 = poly[1]; g.quadraticCurveTo(p0[0], p0[1], (p0[0] + q0[0]) / 2, (p0[1] + q0[1]) / 2); g.closePath(); };
+      path(); g.lineWidth = 0.09; g.strokeStyle = '#111316'; g.lineJoin = 'round'; g.stroke();
+      const gr = g.createLinearGradient(...Q(-0.5, -0.75 - 0.3 * tip), ...Q(0.6, 0.85)); gr.addColorStop(0, light); gr.addColorStop(0.45, base); gr.addColorStop(1, dark);
+      g.fillStyle = gr; g.fill();
+      g.save(); path(); g.clip();
+      g.fillStyle = 'rgba(255,255,255,.14)'; g.beginPath(); g.ellipse(...Q(-0.3 - 0.1 * tip, -0.64 - 0.2 * tip), rx * 0.48 * (1 - 0.4 * tip), ry * 0.23, -0.3 - 0.6 * tip, 0, 7); g.fill();
+      if (jul){ g.fillStyle = '#f2f6fb'; g.beginPath(); g.ellipse(...Q(-0.05, tip ? -0.9 : -0.88), rx * (tip ? 0.55 : 0.85), ry * 0.32, 0.05, 0, 7); g.fill(); g.fillStyle = 'rgba(160,190,220,.5)'; g.beginPath(); g.ellipse(...Q(0.1, tip ? -0.66 : -0.6), rx * 0.5, ry * 0.07, 0.05, 0, 7); g.fill(); }
+      else if (moss && bi === T.blobs.length - 1){ const mv = tip ? -0.62 : -0.97; g.fillStyle = moss; g.beginPath(); g.ellipse(...Q(-0.05 + 0.2 * hash(it.seed), mv), rx * (tip ? 0.5 : 0.61), 0.24 * Math.min(1, ry / 0.78), 0.1 - 0.3 * tip, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.12)'; g.beginPath(); g.ellipse(...Q(-0.15, mv - 0.08), rx * 0.3, 0.08, 0, 0, 7); g.fill(); }
+      g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = 0.04; g.lineCap = 'round';
+      if (rx > 0.6){ g.beginPath(); g.moveTo(...Q(0.12, -0.77)); g.lineTo(...Q(0.26, -0.29)); g.lineTo(...Q(0.15, 0.12)); g.moveTo(...Q(-0.54, -0.13)); g.lineTo(...Q(-0.33, 0.03)); g.stroke(); }
+      else { g.beginPath(); g.moveTo(...Q(0.05, -0.6)); g.lineTo(...Q(0.22, -0.1)); g.stroke(); }
+      g.restore();
+    });
+    g.restore();
+    // småstein ved foten
+    g.fillStyle = dark; g.beginPath(); g.ellipse(x - U * (T.hw + 0.03), y - U * 0.02, U * 0.18, U * 0.11, ang, 0, 7); g.ellipse(x + U * (T.hw + 0.07), y + U * 0.05, U * 0.14, U * 0.09, ang, 0, 7); g.fill();
+  }
+  g.restore();
+}
+
+/* ---------- Mannen som ulven jager ---------- */
+/* Mannen løper like fort som ulven. Bare når ulven har medalje, tar den innpå (25 % av grunnfarten).
+   Når han er i bildet (nærmere enn MAN_SLOW), tar det tre ganger så lang tid. Mister ulven medaljen da,
+   trekker han fra like fort som ulven tok innpå, til han er ute av bildet. Krasjer ulven i en stein,
+   spurter han ut av bildet.
+   Fanges han, blir det 10 sekunder mer på klokka. Hver ny mann starter lenger unna, så en runde ikke
+   kan vare evig. Avstandene er i U, like på alle skjermer, så det er rettferdig for topplisten. */
+const MAN_GAP0 = 28, MAN_GROW = 2.2, MAN_CATCH = 1.8, MAN_BONUS = 10, MAN_FLEE = 16, MAN_SLOW = 20;
+let man = null, manDown = [], extra = 0, catches = 0, plusFly = [], uiParts = [], visExtra = 0, visTarget = 0;
+const roundLen = () => ROUND + extra;
+const manStartGap = () => Math.max(MAN_GAP0 * Math.pow(MAN_GROW, catches), (W - WX) / U + 3);
+function resetMan(){ man = {gap: manStartGap(), ph: Math.random(), flee: false, sweatT: 0}; }
+/* Mannen hopper over steinene han passerer */
+function manHop(w){
+  let h = 0;
+  for (const it of items){
+    if (it.s !== STONE || it.taken) continue;
+    const T = STONE_TYPES[it.type || 0], R = T.hw + 1.5, dx = (w - it.w) / R;
+    if (dx > -1 && dx < 1) h = Math.max(h, (T.ht + 0.45) * (1 - dx * dx));
+  }
+  return h;
+}
+function updateMan(dt, v){
+  if (!man) return;
+  const startGap = manStartGap();
+  let vm;
+  if (man.flee){
+    man.gap = Math.min(startGap, man.gap + MAN_FLEE * dt); vm = v + MAN_FLEE;
+    if (man.gap >= startGap) man.flee = false;
+  } else {
+    const r = (BOOST - 1) * baseSpeed(time);
+    let dg;
+    if (man.gap < MAN_SLOW){
+      dg = r / 3 * (1 - 2 * boost);                                     // med medalje: innpå · uten: trekker fra
+      if (dg > 0) dg = Math.min(dg, (MAN_SLOW - man.gap) / dt);
+    } else dg = -r * boost;                                              // utenfor bildet: bare innpå med medalje
+    man.gap = Math.min(startGap, man.gap + dg * dt); vm = v + dg;
+  }
+  man.ph = (man.ph + dt * (1.6 + Math.max(0, vm) * 0.12)) % 1;
+  // svetter når ulven er nær
+  if (!man.flee && man.gap < 8 && boost > 0.5){
+    man.sweatT -= dt;
+    if (man.sweatT <= 0){ man.sweatT = 0.14; const w = D + man.gap; parts.push({x: w + 0.05, y: gY(w) - manHop(w) - 2.35, vx: -2.5 - Math.random() * 1.5, vy: -2 - Math.random(), life: 0, max: 0.5, r: 0.05 + Math.random() * 0.03, col: [190, 228, 255], g: 9}); }
+  }
+  if (!man.flee && crashT <= 0 && man.gap <= MAN_CATCH) catchMan();
+}
+function catchMan(){
+  const w = D + man.gap;
+  catches++; extra += MAN_BONUS; play('caught');
+  plusFly.push({t: 0, x0: sx(w), y0: sy(gY(w) - 2.1), arrived: false});
+  manDown.push({w, t: 0, ph: man.ph});
+  if (jul) dropGifts(w);
+  burst(w, gY(w) - 1.4, [242, 193, 78], 24, 5); burst(w, gY(w) - 0.3, [215, 215, 220], 12, 3);
+  shake = Math.max(shake, 0.2);
+  resetMan();
+}
+
+/* Tegning av mannen, realistiske proporsjoner (ca. 7,5 hoder høy). Mål i U, origo på bakken under hofta, ser mot høyre.
+   Tre stiler: A = fjellmann i flanell, B = julenisse, C = løper i svart og oransje. */
+let MAN_STYLE = 'A';
+const MAN_STYLES = {
+  A: {line: '#17181b', skin: '#dba27c', skinD: '#a8714f', shirt: '#c9581a', shirtD: '#7e3208', check: 'rgba(30,8,0,.55)', checkL: 'rgba(255,190,140,.22)',
+      pants: '#3c4d64', pantsD: '#222c3a', shoe: '#4a2c18', shoeD: '#2a170a', sole: '#1a1410', beard: '#d4d6da', beardD: '#8f939b', hair: '#b9bcc2',
+      hat: '#2a2b2f', hatD: '#17181a', tag: '#e7721b', sleeve: 'rull', hatType: 'lue'},
+  B: {line: '#17181b', skin: '#e8b08f', skinD: '#b67c5c', shirt: '#c8161d', shirtD: '#7a0a0f', check: null, checkL: null, nisse: true, belly: 0.07,
+      fur: '#f6f6f4', furD: '#cfd1d6', belt: '#141414', gold: '#e8b437',
+      pants: '#b8141b', pantsD: '#6e090d', shoe: '#18181a', shoeD: '#0c0c0d', sole: '#050505', beard: '#fbfbfa', beardD: '#c9ccd2', hair: '#f1f1f0',
+      hat: '#c8161d', hatD: '#7a0a0f', tag: '#f6f6f4', sleeve: 'lang', hatType: 'nisse'},
+  C: {line: '#17181b', skin: '#dba27c', skinD: '#a8714f', shirt: '#202124', shirtD: '#0e0e10', check: null, checkL: null, stripe: '#e7721b',
+      pants: '#202124', pantsD: '#0e0e10', shorts: true, shoe: '#e7721b', shoeD: '#a84d0c', sole: '#f2f2f2', beard: '#d4d6da', beardD: '#8f939b', hair: '#b9bcc2',
+      hat: '#e7721b', hatD: '#a84d0c', tag: '#202124', sleeve: 'kort', hatType: 'caps'}
+};
+const MP = {th: 0.6, sh: 0.58, ua: 0.4, fa: 0.36, torso: 0.78, lean: 0.2};
+function manPose(ph){
+  const f = ph * Math.PI * 2;
+  const legs = [0, Math.PI].map(o => {
+    const a = f + o, sw = Math.max(0, Math.cos(a + 0.8));
+    const th = 0.6 * Math.sin(a), kn = 0.16 + 1.5 * Math.pow(sw, 1.3), sh = th - kn;
+    const knee = [Math.sin(th) * MP.th, Math.cos(th) * MP.th];
+    const ank = [knee[0] + Math.sin(sh) * MP.sh, knee[1] + Math.cos(sh) * MP.sh];
+    const fa = sh - 0.3 * sw;
+    return {th, sh, fa, knee, ank, toe: [ank[0] + Math.cos(fa) * 0.27, ank[1] - Math.sin(fa) * 0.27], heel: [ank[0] - Math.cos(fa) * 0.07, ank[1] + Math.sin(fa) * 0.07]};
+  });
+  const arms = [0, Math.PI].map(o => {
+    const a = f + o, ua = -0.7 * Math.sin(a), fa = ua + 1.35 + 0.25 * (ua / 0.7);
+    const el = [Math.sin(ua) * MP.ua, Math.cos(ua) * MP.ua];
+    return {ua, fa, el, hand: [el[0] + Math.sin(fa) * MP.fa, el[1] + Math.cos(fa) * MP.fa]};
+  });
+  let low = 0;
+  for (const L of legs) low = Math.max(low, L.ank[1] + 0.1, L.toe[1] + 0.07, L.heel[1] + 0.08);
+  return {legs, arms, f, hipY: -low - 0.035 * Math.abs(Math.sin(f * 2))};
+}
+/* Avsmalnende lem fra a til b med bredde wa og wb, og en valgfri bule (legg, lår) på den ene siden */
+function limbPath(g, a, b, wa, wb, bulge){
+  const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1e-6, ux = dx / L, uy = dy / L, nx = -uy, ny = ux;
+  const ang = Math.atan2(ny, nx);
+  g.beginPath();
+  g.moveTo(a[0] + nx * wa / 2, a[1] + ny * wa / 2);
+  if (bulge && bulge[0] > 0){ const t = bulge[1], w = (wa + (wb - wa) * t) / 2 + bulge[0]; g.quadraticCurveTo(a[0] + dx * t + nx * w * 1.15, a[1] + dy * t + ny * w * 1.15, b[0] + nx * wb / 2, b[1] + ny * wb / 2); }
+  else g.lineTo(b[0] + nx * wb / 2, b[1] + ny * wb / 2);
+  g.arc(b[0], b[1], wb / 2, ang, ang + Math.PI, true);
+  if (bulge && bulge[0] < 0){ const t = bulge[1], w = (wa + (wb - wa) * t) / 2 - bulge[0]; g.quadraticCurveTo(a[0] + dx * t - nx * w * 1.15, a[1] + dy * t - ny * w * 1.15, a[0] - nx * wa / 2, a[1] - ny * wa / 2); }
+  else g.lineTo(a[0] - nx * wa / 2, a[1] - ny * wa / 2);
+  g.arc(a[0], a[1], wa / 2, ang + Math.PI, ang, true);
+  g.closePath();
+  return [nx, ny];
+}
+/* Fyll med lys på oversiden og skygge på undersiden */
+function shade(g, a, b, n, w, light, dark){
+  const s = n[1] < 0 ? 1 : -1, mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+  const gr = g.createLinearGradient(mx + n[0] * w * s, my + n[1] * w * s, mx - n[0] * w * s, my - n[1] * w * s);
+  gr.addColorStop(0, light); gr.addColorStop(0.55, light); gr.addColorStop(1, dark);
+  return gr;
+}
+function drawLimb(g, S, segs){
+  // segs: [{a, b, wa, wb, c, d, bulge}] – omriss først, så fyll, så ingen streker inni leddene
+  g.lineJoin = 'round';
+  g.strokeStyle = S.line; g.lineWidth = 0.045;
+  for (const p of segs){ limbPath(g, p.a, p.b, p.wa, p.wb, p.bulge); g.stroke(); }
+  for (const p of segs){ const n = limbPath(g, p.a, p.b, p.wa, p.wb, p.bulge); g.fillStyle = shade(g, p.a, p.b, n, Math.max(p.wa, p.wb) / 2, p.c, p.d); g.fill(); }
+}
+function drawShoe(g, S, L, hip, far){
+  const a = [hip[0] + L.ank[0], hip[1] + L.ank[1]], c = Math.cos(L.fa), s = Math.sin(L.fa);
+  const P = (u, v) => [a[0] + u * c + v * Math.sin(L.fa), a[1] - u * s + v * c];   // u langs foten, v ned mot sålen
+  const path = () => { g.beginPath(); const p = [P(-0.09, -0.06), P(0.05, -0.08), P(0.2, -0.02), P(0.27, 0.04), P(0.26, 0.09), P(-0.1, 0.09), P(-0.11, 0.02)];
+    g.moveTo(...p[0]); for (let i = 1; i < p.length; i++) g.lineTo(...p[i]); g.closePath(); };
+  path(); g.strokeStyle = S.line; g.lineWidth = 0.045; g.lineJoin = 'round'; g.stroke();
+  g.fillStyle = far ? S.shoeD : S.shoe; g.fill();
+  g.beginPath(); const q = [P(-0.1, 0.055), P(0.265, 0.055), P(0.26, 0.09), P(-0.1, 0.09)]; g.moveTo(...q[0]); q.forEach(v => g.lineTo(...v)); g.closePath();
+  g.fillStyle = S.sole; g.fill();
+}
+/* Rett bånd på tvers av et lem (pelskant på erme og støvel) */
+function band(g, S, a, b, t0, t1, w, col){
+  const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1e-6, nx = -dy / L * w / 2, ny = dx / L * w / 2;
+  const p0 = [a[0] + dx * t0, a[1] + dy * t0], p1 = [a[0] + dx * t1, a[1] + dy * t1];
+  g.beginPath(); g.moveTo(p0[0] + nx, p0[1] + ny); g.lineTo(p1[0] + nx * 1.05, p1[1] + ny * 1.05); g.lineTo(p1[0] - nx * 1.05, p1[1] - ny * 1.05); g.lineTo(p0[0] - nx, p0[1] - ny); g.closePath();
+  g.fillStyle = col; g.fill(); g.strokeStyle = S.line; g.lineWidth = 0.035; g.lineJoin = 'round'; g.stroke();
+}
+function drawMan(g, ph){
+  const S = MAN_STYLES[MAN_STYLE], P = manPose(ph), hip = [0, P.hipY], lean = MP.lean;
+  const R = (x, y) => [hip[0] + x * Math.cos(lean) - y * Math.sin(lean), hip[1] + x * Math.sin(lean) + y * Math.cos(lean)];
+  const sho = R(0.03, -MP.torso);
+  const add = (p, q) => [p[0] + q[0], p[1] + q[1]];
+  const arm = (A, far) => {
+    const el = add(sho, A.el), hand = add(sho, A.hand), k = far ? 'D' : '';
+    const cuff = [el[0] + (hand[0] - el[0]) * 0.35, el[1] + (hand[1] - el[1]) * 0.35];
+    const shirt = far ? S.shirtD : S.shirt, shirtD = S.shirtD, skin = far ? S.skinD : S.skin;
+    const segs = [{a: sho, b: el, wa: 0.17, wb: 0.12, c: shirt, d: shirtD, bulge: [0.015, 0.4]}];
+    if (S.sleeve === 'lang') segs.push({a: el, b: hand, wa: 0.12, wb: 0.09, c: shirt, d: shirtD});
+    else if (S.sleeve === 'rull') segs.push({a: el, b: hand, wa: 0.11, wb: 0.08, c: skin, d: S.skinD, bulge: [0.012, 0.3]});
+    else { segs[0].c = far ? S.skinD : S.skin; segs[0].d = S.skinD; segs.push({a: el, b: hand, wa: 0.11, wb: 0.08, c: skin, d: S.skinD, bulge: [0.012, 0.3]}); }
+    drawLimb(g, S, segs);
+    if (S.sleeve === 'rull'){ drawLimb(g, S, [{a: el, b: cuff, wa: 0.145, wb: 0.14, c: shirt, d: shirtD}]); }
+    if (S.sleeve === 'kort'){ const m = [sho[0] + (el[0] - sho[0]) * 0.5, sho[1] + (el[1] - sho[1]) * 0.5]; drawLimb(g, S, [{a: sho, b: m, wa: 0.2, wb: 0.17, c: far ? S.shirtD : S.shirt, d: S.shirtD}]); }
+    if (S.nisse) band(g, S, el, hand, 0.64, 0.92, 0.16, far ? S.furD : S.fur);
+    // knyttneve
+    const dx = hand[0] - el[0], dy = hand[1] - el[1], L = Math.hypot(dx, dy);
+    g.save(); g.translate(hand[0] + dx / L * 0.03, hand[1] + dy / L * 0.03); g.rotate(Math.atan2(dy, dx));
+    g.beginPath(); g.ellipse(0, 0, 0.065, 0.055, 0, 0, 7); g.strokeStyle = S.line; g.lineWidth = 0.04; g.stroke(); g.fillStyle = skin; g.fill();
+    g.restore();
+  };
+  const leg = (L, far) => {
+    const k = add(hip, L.knee), a = add(hip, L.ank);
+    const pants = far ? S.pantsD : S.pants, skin = far ? S.skinD : S.skin;
+    if (S.shorts){
+      const mid = [hip[0] + (k[0] - hip[0]) * 0.72, hip[1] + (k[1] - hip[1]) * 0.72];
+      drawLimb(g, S, [{a: hip, b: k, wa: 0.24, wb: 0.14, c: skin, d: S.skinD, bulge: [0.02, 0.35]}, {a: k, b: a, wa: 0.13, wb: 0.075, c: skin, d: S.skinD, bulge: [-0.035, 0.3]}]);
+      drawLimb(g, S, [{a: hip, b: mid, wa: 0.27, wb: 0.2, c: pants, d: S.pantsD}]);
+    } else {
+      drawLimb(g, S, [{a: hip, b: k, wa: 0.25, wb: 0.15, c: pants, d: S.pantsD, bulge: [0.02, 0.35]}, {a: k, b: a, wa: 0.15, wb: 0.1, c: pants, d: S.pantsD, bulge: [-0.03, 0.3]}]);
+    }
+    if (S.nisse){ const m = [k[0] + (a[0] - k[0]) * 0.45, k[1] + (a[1] - k[1]) * 0.45]; drawLimb(g, S, [{a: m, b: a, wa: 0.17, wb: 0.13, c: far ? S.shoeD : S.shoe, d: S.shoeD}]); band(g, S, k, a, 0.3, 0.52, 0.21, far ? S.furD : S.fur); }
+    drawShoe(g, S, L, hip, far);
+  };
+  arm(P.arms[1], true);
+  leg(P.legs[1], true);
+  leg(P.legs[0], false);
+  // overkropp
+  g.save(); g.translate(hip[0], hip[1]); g.rotate(lean);
+  const torso = () => { g.beginPath(); g.moveTo(-0.15, 0.06); g.bezierCurveTo(-0.22, -0.2, -0.22, -0.52, -0.16, -0.72); g.quadraticCurveTo(-0.11, -0.84, -0.02, -0.86);
+    g.lineTo(0.09, -0.86); const b = S.belly || 0; g.quadraticCurveTo(0.2, -0.8, 0.2, -0.64); g.bezierCurveTo(0.2 + b * 0.3, -0.46, 0.16 + b * 1.6, -0.36, 0.165 + b, -0.2); g.quadraticCurveTo(0.17 + b, 0.02, 0.12, 0.07); g.closePath(); };
+  torso(); g.strokeStyle = S.line; g.lineWidth = 0.045; g.lineJoin = 'round'; g.stroke();
+  const tg = g.createLinearGradient(-0.2, 0, 0.2, 0); tg.addColorStop(0, S.shirtD); tg.addColorStop(0.45, S.shirt); tg.addColorStop(1, S.shirt);
+  g.fillStyle = tg; g.fill();
+  g.save(); torso(); g.clip();
+  if (S.check){
+    g.lineCap = 'butt';
+    g.strokeStyle = S.check; g.lineWidth = 0.055; g.beginPath();
+    for (let y = -0.86; y < 0.1; y += 0.17){ g.moveTo(-0.3, y); g.lineTo(0.3, y + 0.02); }
+    for (let x = -0.22; x < 0.25; x += 0.15){ g.moveTo(x, -0.9); g.lineTo(x + 0.02, 0.1); }
+    g.stroke();
+    g.strokeStyle = S.checkL; g.lineWidth = 0.018; g.beginPath();
+    for (let y = -0.79; y < 0.1; y += 0.17){ g.moveTo(-0.3, y); g.lineTo(0.3, y + 0.02); }
+    g.stroke();
+  }
+  if (S.stripe){ g.fillStyle = S.stripe; g.beginPath(); g.moveTo(-0.25, -0.5); g.lineTo(0.3, -0.62); g.lineTo(0.3, -0.56); g.lineTo(-0.25, -0.44); g.closePath(); g.fill(); }
+  if (S.nisse){
+    const b = S.belly;
+    g.strokeStyle = S.fur; g.lineWidth = 0.11; g.beginPath(); g.moveTo(0.09, -0.86); g.quadraticCurveTo(0.2, -0.8, 0.2, -0.64); g.bezierCurveTo(0.2 + b * 0.3, -0.46, 0.16 + b * 1.6, -0.36, 0.165 + b, -0.2); g.quadraticCurveTo(0.17 + b, 0.02, 0.12, 0.07); g.stroke();
+    g.fillStyle = S.fur; g.beginPath(); g.moveTo(-0.3, -0.03); g.quadraticCurveTo(0, 0.0, 0.3, -0.05); g.lineTo(0.3, 0.12); g.lineTo(-0.3, 0.12); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(150,155,165,.35)'; for (let i = 0; i < 9; i++){ g.beginPath(); g.arc(-0.2 + i * 0.05, 0.02 + (i % 2) * 0.03, 0.012, 0, 7); g.fill(); }
+    g.fillStyle = S.belt; g.beginPath(); g.moveTo(-0.3, -0.24); g.quadraticCurveTo(0, -0.2, 0.3, -0.26); g.lineTo(0.3, -0.15); g.quadraticCurveTo(0, -0.1, -0.3, -0.14); g.closePath(); g.fill();
+    g.strokeStyle = S.gold; g.lineWidth = 0.022; g.strokeRect(0.1 + b * 0.6, -0.235, 0.09, 0.085);
+  }
+  g.fillStyle = 'rgba(0,0,0,.18)'; g.beginPath(); g.moveTo(-0.2, 0.06); g.lineTo(0.2, 0.06); g.lineTo(0.2, -0.02); g.quadraticCurveTo(0, 0.02, -0.2, -0.04); g.closePath(); g.fill();
+  if (!S.nisse){ g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 0.02; g.beginPath(); g.moveTo(0.1, -0.84); g.quadraticCurveTo(0.17, -0.5, 0.15, -0.05); g.stroke(); }  // knappestolpe
+  g.restore();
+  // krage
+  if (S.nisse){ g.fillStyle = S.fur; g.strokeStyle = S.line; g.lineWidth = 0.035; g.beginPath(); g.ellipse(0.0, -0.86, 0.15, 0.06, 0.05, 0, 7); g.fill(); g.stroke(); }
+  else if (S.sleeve !== 'kort'){ g.fillStyle = S.shirtD; g.strokeStyle = S.line; g.lineWidth = 0.035; g.beginPath(); g.moveTo(-0.08, -0.86); g.lineTo(0.02, -0.78); g.lineTo(0.1, -0.87); g.lineTo(0.06, -0.9); g.lineTo(-0.06, -0.9); g.closePath(); g.fill(); g.stroke(); }
+  g.restore();
+  // hode
+  const hc = add(sho, [0.05 + Math.sin(lean) * 0.26, -0.27]);
+  g.save(); g.translate(hc[0], hc[1]); g.rotate(-0.05);
+  g.strokeStyle = S.line; g.lineWidth = 0.04; g.lineJoin = 'round'; g.lineCap = 'round';
+  // nakke
+  g.fillStyle = S.skinD; g.beginPath(); g.moveTo(-0.08, 0.05); g.lineTo(-0.07, 0.2); g.lineTo(0.06, 0.2); g.lineTo(0.06, 0.08); g.closePath(); g.fill(); g.stroke();
+  // hodeform i profil
+  const head = () => { g.beginPath(); g.moveTo(-0.02, 0.13); g.bezierCurveTo(-0.17, 0.12, -0.19, -0.1, -0.1, -0.16); g.bezierCurveTo(-0.02, -0.21, 0.1, -0.17, 0.125, -0.1);
+    g.lineTo(0.14, -0.045); g.lineTo(0.135, -0.025); g.lineTo(0.185, 0.035); g.lineTo(0.15, 0.05); g.lineTo(0.14, 0.09); g.lineTo(0.06, 0.14); g.closePath(); };
+  head(); g.stroke(); const hg = g.createLinearGradient(-0.15, 0, 0.18, 0); hg.addColorStop(0, S.skinD); hg.addColorStop(0.5, S.skin); hg.addColorStop(1, S.skin); g.fillStyle = hg; g.fill();
+  // øre
+  g.fillStyle = S.skinD; g.beginPath(); g.ellipse(-0.035, -0.005, 0.032, 0.05, 0.15, 0, 7); g.fill(); g.lineWidth = 0.025; g.stroke();
+  // hår bak og i tinningen
+  g.fillStyle = S.hair; g.beginPath(); g.moveTo(-0.15, -0.07); g.quadraticCurveTo(-0.2, 0.04, -0.12, 0.1); g.lineTo(-0.07, 0.04); g.quadraticCurveTo(-0.1, -0.02, -0.08, -0.07); g.closePath(); g.fill();
+  // skjegg: fullt og grått, blåser litt bakover
+  const beard = () => { g.beginPath(); g.moveTo(-0.07, -0.01); g.quadraticCurveTo(-0.02, 0.02, 0.06, 0.02); g.quadraticCurveTo(0.12, 0.03, 0.16, 0.055);
+    g.quadraticCurveTo(0.19, 0.14, 0.15, 0.22); g.quadraticCurveTo(0.1, 0.33, -0.02, 0.37); g.quadraticCurveTo(-0.1, 0.39, -0.16, 0.36);
+    g.quadraticCurveTo(-0.1, 0.31, -0.11, 0.24); g.quadraticCurveTo(-0.05, 0.18, -0.1, 0.08); g.closePath(); };
+  beard(); g.lineWidth = 0.035; g.stroke(); const bg = g.createLinearGradient(0, 0, 0, 0.38); bg.addColorStop(0, S.beard); bg.addColorStop(1, S.beardD); g.fillStyle = bg; g.fill();
+  g.save(); beard(); g.clip(); g.strokeStyle = 'rgba(80,84,92,.55)'; g.lineWidth = 0.012;
+  for (let i = 0; i < 7; i++){ const x = -0.08 + i * 0.035; g.beginPath(); g.moveTo(x + 0.03, 0.04 + (i % 2) * 0.02); g.quadraticCurveTo(x + 0.02, 0.2, x - 0.07, 0.36); g.stroke(); }
+  g.restore();
+  // bart
+  g.fillStyle = S.beard; g.beginPath(); g.moveTo(0.08, 0.05); g.quadraticCurveTo(0.15, 0.035, 0.19, 0.075); g.quadraticCurveTo(0.14, 0.085, 0.08, 0.08); g.closePath(); g.fill(); g.lineWidth = 0.022; g.stroke();
+  if (S.nisse){ g.fillStyle = 'rgba(225,70,70,.45)'; g.beginPath(); g.arc(0.06, 0.008, 0.028, 0, 7); g.fill(); }   // røde kinn
+  // øye, øyebryn og rynke – han ser bakover etter ulven
+  {
+    g.fillStyle = '#f4efe8'; g.beginPath(); g.moveTo(0.075, -0.035); g.quadraticCurveTo(0.1, -0.055, 0.125, -0.035); g.quadraticCurveTo(0.1, -0.02, 0.075, -0.035); g.fill();
+    g.fillStyle = '#3a2a1e'; g.beginPath(); g.arc(0.09, -0.035, 0.012, 0, 7); g.fill();
+    g.strokeStyle = S.line; g.lineWidth = 0.012; g.beginPath(); g.moveTo(0.072, -0.036); g.quadraticCurveTo(0.1, -0.058, 0.127, -0.036); g.stroke();
+  }
+  g.fillStyle = S.beard; g.beginPath(); g.moveTo(0.06, -0.075); g.quadraticCurveTo(0.1, -0.1, 0.14, -0.07); g.lineTo(0.135, -0.06); g.quadraticCurveTo(0.1, -0.08, 0.065, -0.062); g.closePath(); g.fill();
+  g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 0.012; g.beginPath(); g.moveTo(0.04, -0.01); g.quadraticCurveTo(0.08, 0.0, 0.1, 0.02); g.stroke();
+  // lue eller caps
+  g.strokeStyle = S.line; g.lineWidth = 0.035;
+  if (S.hatType === 'nisse'){
+    // nisselue som blafrer bakover, med hvit dusk
+    const fl = Math.sin(P.f * 2) * 0.03, tip = [-0.4, -0.2 + fl];
+    g.fillStyle = S.hat; g.beginPath(); g.moveTo(-0.17, -0.12); g.bezierCurveTo(-0.16, -0.3, 0.02, -0.34, 0.12, -0.2);
+    g.quadraticCurveTo(-0.1, -0.24, tip[0], tip[1]); g.quadraticCurveTo(-0.26, -0.14, -0.17, -0.12); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = 'rgba(0,0,0,.2)'; g.beginPath(); g.moveTo(-0.1, -0.2); g.quadraticCurveTo(-0.22, -0.2, tip[0] + 0.02, tip[1] + 0.01); g.quadraticCurveTo(-0.2, -0.16, -0.1, -0.15); g.closePath(); g.fill();
+    g.fillStyle = S.fur; g.beginPath(); g.moveTo(-0.2, -0.13); g.quadraticCurveTo(-0.02, -0.21, 0.155, -0.17); g.lineTo(0.16, -0.095); g.quadraticCurveTo(-0.02, -0.13, -0.19, -0.05); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = S.fur; g.beginPath(); g.arc(tip[0], tip[1], 0.06, 0, 7); g.fill(); g.lineWidth = 0.03; g.stroke();
+  } else if (S.hatType === 'lue'){
+    g.fillStyle = S.hat; g.beginPath(); g.moveTo(-0.17, -0.06); g.bezierCurveTo(-0.2, -0.24, -0.04, -0.3, 0.06, -0.26); g.quadraticCurveTo(0.14, -0.22, 0.14, -0.11); g.lineTo(-0.17, -0.06); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = S.hatD; g.beginPath(); g.moveTo(-0.18, -0.12); g.lineTo(0.145, -0.165); g.lineTo(0.145, -0.1); g.lineTo(-0.175, -0.045); g.closePath(); g.fill(); g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,.08)'; g.lineWidth = 0.01; g.beginPath(); for (let i = 0; i < 6; i++){ const x = -0.14 + i * 0.05; g.moveTo(x, -0.115 - i * 0.008); g.lineTo(x + 0.004, -0.06 - i * 0.009); } g.stroke();
+    g.fillStyle = S.tag; g.fillRect(-0.04, -0.135, 0.06, 0.04);
+  } else {
+    g.fillStyle = S.hat; g.beginPath(); g.moveTo(-0.16, -0.07); g.bezierCurveTo(-0.18, -0.22, -0.04, -0.25, 0.06, -0.22); g.quadraticCurveTo(0.13, -0.18, 0.13, -0.1); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = S.hatD; g.beginPath(); g.moveTo(0.1, -0.12); g.quadraticCurveTo(0.2, -0.13, 0.26, -0.095); g.lineTo(0.12, -0.09); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = S.tag; g.beginPath(); g.arc(-0.02, -0.15, 0.025, 0, 7); g.fill();
+  }
+  g.restore();
+  arm(P.arms[0], false);
+}
+
+/* Tegner mannen som løper, og den som er tatt og ligger igjen i løypa */
+function drawMen(g){
+  if (st === 'menu') return;
+  const sAng = w => Math.atan(gSlope(w));
+  for (const m of manDown){
+    const x = sx(m.w); if (x < -U * 4 || x > W + U * 4) continue;
+    const y = sy(gY(m.w)), e = Math.min(1, m.t / 0.4), ee = e * e * (3 - 2 * e), a0 = sAng(m.w);
+    g.save(); g.translate(x, y - Math.sin(e * Math.PI) * U * 0.5); g.rotate(a0 * 0.25 + ee * (Math.PI / 2 + a0 * 0.75 - 0.12)); g.scale(U, U);
+    g.translate(0.12, 0); drawMan(g, m.ph); g.restore();
+  }
+  if (!man || st !== 'play' && st !== 'end') return;
+  const w = D + man.gap, x = sx(w); if (x < -U * 3 || x > W + U * 3) return;
+  const hop = manHop(w), y = sy(gY(w));
+  g.fillStyle = `rgba(0,0,0,${0.32 * Math.max(0.2, 1 - hop / 2.5)})`;
+  g.beginPath(); g.ellipse(x, y + U * 0.02, U * 0.55, U * 0.09, sAng(w), 0, 7); g.fill();
+  g.save(); g.translate(x, y - hop * U); g.rotate(sAng(w) * 0.25); g.scale(U, U); drawMan(g, man.ph); g.restore();
+}
+/* «+10s» flyr fra mannen opp til klokka. Når den kommer fram, spretter klokka, lyser gull og teller opp. */
+const PLUS_POP = 0.3, PLUS_FLY = 0.65;
+function klokkeMidt(){ const r = $('klokke').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height * 0.62, r]; }
+function updatePlus(dt){
+  for (const f of plusFly){
+    f.t += dt;
+    if (!f.arrived && f.t >= PLUS_POP + PLUS_FLY){
+      f.arrived = true; visTarget += MAN_BONUS;
+      const k = $('klokke'); k.classList.remove('pluss'); void k.offsetWidth; k.classList.add('pluss');
+      const [cx, cy] = klokkeMidt();
+      for (let i = 0; i < 26; i++){ const a = Math.random() * 6.28, v = 80 + Math.random() * 160; uiParts.push({x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, max: 0.5 + Math.random() * 0.4, r: 2 + Math.random() * 3}); }
+    }
+    if (!f.arrived && f.t > PLUS_POP && Math.random() < 0.9){ const [x, y] = plusPos(f); uiParts.push({x, y, vx: (Math.random() - 0.5) * 40, vy: 20 + Math.random() * 40, t: 0, max: 0.4, r: 1.5 + Math.random() * 2}); }
+  }
+  plusFly = plusFly.filter(f => !f.arrived);
+  // klokka teller opp ett sekund om gangen etter at «+10s» er kommet fram
+  if (visExtra < visTarget){ const før = Math.floor(visExtra); visExtra = Math.min(visTarget, visExtra + dt * 20); if (Math.floor(visExtra) !== før) play('count'); }
+  for (const q of uiParts){ q.t += dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 60 * dt; }
+  uiParts = uiParts.filter(q => q.t < q.max);
+}
+function plusPos(f){
+  const t = f.t;
+  if (t < PLUS_POP){ const k = t / PLUS_POP; return [f.x0, f.y0 - k * U * 0.8, 0.45 + 0.85 * Math.sin(k * Math.PI * 0.75) / Math.sin(Math.PI * 0.75)]; }
+  const [cx, cy] = klokkeMidt(), k = Math.min(1, (t - PLUS_POP) / PLUS_FLY), e = k * k * (3 - 2 * k);
+  const x1 = f.x0, y1 = f.y0 - U * 0.8, mx = (x1 + cx) / 2, my = Math.min(y1, cy) - H * 0.12;
+  const x = (1 - e) * (1 - e) * x1 + 2 * (1 - e) * e * mx + e * e * cx, y = (1 - e) * (1 - e) * y1 + 2 * (1 - e) * e * my + e * e * cy;
+  return [x, y, 1.3 - 0.75 * e];
+}
+function stoppeklokke(g, x, y, r){
+  g.lineWidth = Math.max(2, r * 0.22); g.strokeStyle = '#141414'; g.fillStyle = '#f2c14e';
+  g.beginPath(); g.rect(x - r * 0.22, y - r * 1.42, r * 0.44, r * 0.36); g.fill(); g.stroke();
+  g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.stroke();
+  g.fillStyle = '#fff8e1'; g.beginPath(); g.arc(x, y, r * 0.72, 0, 7); g.fill();
+  g.strokeStyle = '#141414'; g.lineWidth = Math.max(1.5, r * 0.16); g.lineCap = 'round';
+  g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - r * 0.55); g.moveTo(x, y); g.lineTo(x + r * 0.4, y + r * 0.12); g.stroke();
+}
+function drawPlus(g){
+  for (const q of uiParts){ g.fillStyle = `rgba(242,193,78,${1 - q.t / q.max})`; g.beginPath(); g.arc(q.x, q.y, q.r, 0, 7); g.fill(); }
+  for (const f of plusFly){
+    const [x, y, sc] = plusPos(f), fs = Math.max(26, Math.min(48, U * 1.1)) * sc;
+    g.save(); g.translate(x, y);
+    const rg = g.createRadialGradient(0, 0, fs * 0.2, 0, 0, fs * 1.6); rg.addColorStop(0, 'rgba(242,193,78,.45)'); rg.addColorStop(1, 'rgba(242,193,78,0)');
+    g.fillStyle = rg; g.fillRect(-fs * 1.6, -fs * 1.6, fs * 3.2, fs * 3.2);
+    stoppeklokke(g, -fs * 1.25, fs * 0.05, fs * 0.42);
+    g.font = `800 ${Math.round(fs)}px Montserrat, system-ui, sans-serif`; g.textAlign = 'left'; g.textBaseline = 'middle';
+    g.lineWidth = Math.max(4, fs * 0.16); g.strokeStyle = 'rgba(0,0,0,.8)'; g.lineJoin = 'round'; g.strokeText('+10s', -fs * 0.72, 0);
+    g.fillStyle = '#f2c14e'; g.fillText('+10s', -fs * 0.72, 0);
+    g.restore();
+  }
+}
+
+/* ---------- Brett: ingrediensene kommer i små mønstre ---------- */
+/* Hvert mønster krever høyst ett valg (hopp eller løp videre), og det er alltid
+   tid til å lande før neste mønster. Feil duft kan derfor alltid unngås. */
+/* Tre høyder: på bakken (løp eller skli), i midten (løp, skli under), høyt (hopp). */
+const PATS = [
+  {id: 'radLav', w: 15, mal: true}, {id: 'bue', w: 12, mal: true}, {id: 'bueOverFeil', w: 10, mal: true},
+  {id: 'lavUnderHoy', w: 6, mal: true}, {id: 'malMid', w: 10, mal: true}, {id: 'skliUnder', w: 13, mal: true}, {id: 'malHoy', w: 4, mal: true},
+  {id: 'stein', w: 12, mal: false}, {id: 'steinBue', w: 11, mal: true},
+  {id: 'feilLav', w: 13, mal: false}, {id: 'feilLav2', w: 5, mal: false}, {id: 'feilMid', w: 12, mal: false}, {id: 'feilHoy', w: 5, mal: false}
+];
+let startPats = 0;
+function choosePat(){
+  if (startPats < 3){ startPats++; const ok = PATS.filter(p => ['radLav', 'bue', 'malMid'].includes(p.id) && p.id !== lastPat); return ok[Math.floor(Math.random() * ok.length)]; }
+  let pool = PATS.filter(p => (p.id !== lastPat || Math.random() < 0.25) && (time > 4 || !p.id.startsWith('stein')));
+  if (noTarget >= 2) pool = pool.filter(p => p.mal);
+  let r = Math.random() * pool.reduce((a, p) => a + p.w, 0);
+  for (const p of pool){ r -= p.w; if (r <= 0) return p; }
+  return pool[0];
+}
+function wrongScent(){ const pool = SCENTS.filter(s => s !== target); return pool[Math.floor(Math.random() * pool.length)]; }
+let curPat = '';
+let stoneType = 0;
+function addStone(w){
+  stoneType = (stoneType + 1 + (Math.random() < 0.5 ? 1 : 0)) % STONE_TYPES.length;
+  items.push({w, h: 0.5, r: 0.6, s: STONE, type: stoneType, parts: STONE_TYPES[stoneType].parts, seed: Math.random() * 1000, ph: 0, pat: curPat});
+}
+function addItem(w, h, s){ items.push({w, h, s: ultra > 0 ? STAR : s, ph: Math.random() * 6.28, pat: curPat}); }
+function spawnSlot(){
+  if (st === 'play' && ultra <= 0 && time >= nextMedalAt && time < roundLen() - 4){
+    const v = speedNow() * 1.01, hoy = Math.random() < 0.5, r = Math.random();
+    const x0 = lastLand + v * (hoy ? 0.4 + r * 0.3 : 0.8 + r * 0.3);
+    curPat = 'medalje';
+    if (hoy) addItem(x0 + v * JT * 0.5, 4 * JA * 0.25 + BODY_H - 0.05, MEDAL); else addItem(x0, H_MID, MEDAL);
+    lastLand = x0 + (hoy ? v * JT : 0) + v * 0.3;
+    nextMedalAt = time + 7 + Math.random() * 4; lastPat = 'medalje';
+    return;
+  }
+  if (ultra > 0){
+    /* Annenhver rekke er en bue som bare nås med hopp (over det ulven når når den løper), så halvparten av stjernene må hoppes etter */
+    const v = speedNow(), L = v * JT, hopp = ultraK++ % 2 === 1, x0 = lastLand + v * (hopp ? 0.3 : 0.12);
+    curPat = 'stjerner';
+    if (hopp){ for (const f of [0.2, 0.32, 0.44, 0.56, 0.68, 0.8]) addItem(x0 + L * f, 4 * JA * f * (1 - f) + BODY_H - 0.05, STAR); lastLand = x0 + L; }
+    else { const h = Math.random() < 0.5 ? H_LO : H_MID; for (let i = 0; i < 6; i++) addItem(x0 + i * 1.3, h, STAR); lastLand = x0 + 6.5; }
+    return;
+  }
+  const v = speedNow() * 1.01, L = v * JT, p = choosePat(), r = Math.random();
+  const kind = (p.id === 'bue' || p.id === 'bueOverFeil' || p.id === 'malHoy' || p.id.startsWith('stein')) ? 'hopp' : p.id.startsWith('feilLav') ? 'feilLav' : (p.id === 'feilMid' || p.id === 'skliUnder') ? 'skli' : 'løp';
+  const x0 = lastLand + v * ({hopp: 0.35, feilLav: 0.8, skli: 0.75, 'løp': 0.55}[kind] + r * 0.35);
+  const arc = f => [x0 + L * f, 4 * JA * f * (1 - f) + BODY_H - 0.05];
+  let mal = p.mal; curPat = p.id;
+  switch (p.id){
+    case 'radLav': { const n = 3 + (Math.random() < 0.4 ? 1 : 0); for (let i = 0; i < n; i++) addItem(x0 + i * 1.25, H_LO, target); lastLand = x0 + (n - 1) * 1.25; break; }
+    case 'bue': { const fs = Math.random() < 0.5 ? [0.25, 0.5, 0.75] : [0.22, 0.41, 0.59, 0.78]; for (const f of fs){ const a = arc(f); addItem(a[0], a[1], target); } lastLand = x0 + L; break; }
+    case 'bueOverFeil': { for (const f of [0.25, 0.5, 0.75]){ const a = arc(f); addItem(a[0], a[1], target); } addItem(x0 + L * 0.5, H_LO, wrongScent()); lastLand = x0 + L; break; }
+    case 'lavUnderHoy': { for (let i = 0; i < 3; i++) addItem(x0 + i * 1.25, H_LO, target); const ws = wrongScent(); addItem(x0 + 0.62, H_HI, ws); addItem(x0 + 1.88, H_HI, ws); lastLand = x0 + 2.5; break; }
+    case 'malMid': { for (let i = 0; i < 3; i++) addItem(x0 + i * 1.25, H_MID, target); lastLand = x0 + 2.5; break; }
+    case 'feilMid': { const n = 2 + (Math.random() < 0.45 ? 1 : 0), ws = wrongScent(); for (let i = 0; i < n; i++) addItem(x0 + i * 1.25, H_MID, ws); lastLand = x0 + (n - 1) * 1.25 + v * 0.6; break; }
+    case 'skliUnder': { const n = 2 + (Math.random() < 0.5 ? 1 : 0), ws = wrongScent(); for (let i = 0; i < n; i++){ addItem(x0 + i * 1.25, H_MID, ws); addItem(x0 + i * 1.25 + 0.6, H_LO, target); } lastLand = x0 + (n - 1) * 1.25 + 0.6 + v * 0.6; break; }
+    case 'malHoy': { const a = arc(0.5); addItem(a[0], a[1], target); lastLand = x0 + L; break; }
+    /* Stein: må hoppes over. Over steinen ligger bare duften man skal samle – aldri feil duft. */
+    case 'stein': { addStone(x0 + L * 0.5); lastLand = x0 + L; break; }
+    case 'steinBue': { addStone(x0 + L * 0.5); for (const f of [0.25, 0.5, 0.75]){ const a = arc(f); addItem(a[0], a[1], target); } lastLand = x0 + L; break; }
+    case 'feilLav': { addItem(x0, H_LO, wrongScent()); lastLand = x0 + L * 0.5; break; }
+    case 'feilLav2': { const ws = wrongScent(); addItem(x0, H_LO, ws); addItem(x0 + 1.0, H_LO, ws); lastLand = x0 + 1.0 + L * 0.5; break; }
+    case 'feilHoy': { const n = 2 + (Math.random() < 0.4 ? 1 : 0), ws = wrongScent(); for (let i = 0; i < n; i++) addItem(x0 + i * 1.3, H_HI, ws); if (Math.random() < 0.5){ addItem(x0 + 0.65, H_LO, target); mal = true; } lastLand = x0 + (n - 1) * 1.3; break; }
+  }
+  noTarget = mal ? 0 : noTarget + 1;
+  lastPat = p.id;
+}
+
+/* ---------- Treff ---------- */
+function wolfCircles(d, jh, ang, sl){
+  const c = Math.cos(ang), s = Math.sin(ang), gx = d, gy = gY(d) - jh;
+  return (sl ? HBS : HB).map(([lx, ly, r]) => ({x: gx + lx * c + ly * s, y: gy + lx * s - ly * c, r}));
+}
+function touches(circ, it){
+  if (it.parts){
+    for (const [dx, h, r] of it.parts){ const ix = it.w + dx, iy = gY(ix) - h; for (const c of circ){ const ex = c.x - ix, ey = c.y - iy, rr2 = c.r + r; if (ex * ex + ey * ey < rr2 * rr2) return true; } }
+    return false;
+  }
+  const ix = it.w, iy = gY(it.w) - it.h;
+  for (const c of circ){ const dx = c.x - ix, dy = c.y - iy, rr2 = c.r + (it.r || ITEM_R); if (dx * dx + dy * dy < rr2 * rr2) return true; }
+  return false;
+}
+
+/* ---------- Effekter ---------- */
+function burst(w, y, col, n, spd){
+  for (let i = 0; i < n; i++){ const a = Math.random() * 6.28, sp = (0.6 + Math.random()) * (spd || 3); parts.push({x: w, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1, life: 0, max: 0.45 + Math.random() * 0.3, r: 0.05 + Math.random() * 0.07, col: rgb(col), g: 4}); }
+}
+function floatTxt(w, y, text, col){ floats.push({w, y, text, col, t: 0}); }
+
+/* ---------- Grensesnitt ---------- */
+const $ = id => document.getElementById(id);
+let callTimer = 0, lastHud = '';
+function callout(n, d, col){
+  const c = $('call'); c.querySelector('.n').textContent = n; c.querySelector('.n').style.color = col || '#fff';
+  c.querySelector('.d').textContent = d; c.classList.remove('off'); callTimer = 2.2;
+}
+function drawObjIcon(){
+  for (const id of ['malIcon']){
+    const c = $(id), g = c.getContext('2d');
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height);
+    g.setTransform(c.width, 0, 0, c.height, c.width / 2, c.height / 2); drawToken(g, target);
+  }
+  const m = $('mal'); m.classList.remove('ny'); void m.offsetWidth; m.classList.add('ny');
+}
+function renderObj(){
+  if (!target) return;
+  $('malNavn').textContent = target.navn; $('malNavn').style.color = target.lys; $('malCnt').textContent = q + ' av ' + KVOTE; $('mal').style.borderColor = target.lys;
+  $('malBar').style.width = (q / KVOTE * 100) + '%'; $('malBar').style.backgroundColor = target.lys;
+}
+/* Medaljeteller nede til venstre, stjerner i ultramodus */
+function slotCanvas(draw){ const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.setTransform(64, 0, 0, 64, 32, 32); draw(g); return c; }
+let slotMode = '';
+function renderMed(pop){
+  const box = $('med'), sl = $('medSlots'), mode = ultra > 0 ? 'stjerne' : 'medalje';
+  if (mode !== slotMode){
+    slotMode = mode; sl.innerHTML = '';
+    const n = mode === 'stjerne' ? STAR_ROW : MEDALS_TO_ULTRA;
+    for (let i = 0; i < n; i++) sl.appendChild(slotCanvas(mode === 'stjerne' ? drawStar : drawMedal));
+    box.classList.toggle('ultra', mode === 'stjerne');
+  }
+  const on = mode === 'stjerne' ? ultraStars % STAR_ROW : medalCount;
+  [...sl.children].forEach((c, i) => { c.classList.toggle('off', i >= on); c.classList.toggle('pop', !!pop && i === on - 1); });
+  if (pop) setTimeout(() => [...sl.children].forEach(c => c.classList.remove('pop')), 260);
+  medLbl();
+}
+function medLbl(){
+  const t = ultra > 0 ? 'Ultramodus · ' + ultra.toFixed(1).replace('.', ',') + ' s' : 'Medaljer · ' + medalCount + ' av ' + MEDALS_TO_ULTRA + ' gir ultramodus';
+  if (t !== medLblLast){ medLblLast = t; $('medLbl').textContent = t; }
+}
+let badTimer = 0;
+function badObj(){ const o = $('mal'); o.classList.remove('bad'); void o.offsetWidth; o.classList.add('bad'); clearTimeout(badTimer); badTimer = setTimeout(() => o.classList.remove('bad'), 450); }
+let bigTimer = 0;
+function banner(t0, c0, t1, c1, t2, draw, ms){
+  const b = $('big');
+  b.querySelector('.t0').textContent = t0; b.querySelector('.t0').style.color = c0;
+  b.querySelector('.t1').textContent = t1; b.querySelector('.t1').style.color = c1;
+  b.querySelector('.t2').textContent = t2;
+  const c = $('bigIcon'), g = c.getContext('2d');
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.setTransform(c.width, 0, 0, c.height, c.width / 2, c.height / 2); draw(g);
+  b.style.animationDuration = (ms || 2400) + 'ms';
+  b.classList.remove('vis'); void b.offsetWidth; b.classList.add('vis');
+  clearTimeout(bigTimer); bigTimer = setTimeout(() => b.classList.remove('vis'), ms || 2400);
+}
+function bigBanner(next, done, bonus){
+  banner(done ? '✓ Full kvote ' + done.navn + ' · +' + bonus + ' poeng' : 'Nå skal du samle', done ? done.lys : '#fff',
+    'Samle ' + next.navn, next.lys, next.ting, g => drawToken(g, next));
+}
+function lostMedalIcon(g){
+  g.save(); g.globalAlpha = 0.55; drawMedal(g); g.restore();
+  g.strokeStyle = '#ff4d3a'; g.lineWidth = 0.09; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(-0.3, -0.3); g.lineTo(0.3, 0.3); g.moveTo(0.3, -0.3); g.lineTo(-0.3, 0.3); g.stroke();
+}
+function setTarget(s){
+  const old = target; target = s; q = 0;
+  for (const it of items) if (it.s === old) { it.s = s; it.morph = 1; }
+  themeA = fade < 1 ? themeB : themeB; themeB = s; fade = 0;
+  drawObjIcon(); renderObj();
+}
+function nextTarget(){
+  const left = SCENTS.filter(s => s !== target && !learned.includes(s));
+  const pool = left.length ? left : SCENTS.filter(s => s !== target);
+  setTarget(pool[Math.floor(Math.random() * pool.length)]);
+}
+
+/* ---------- Lyd ---------- */
+/* Musikken er Runars låt «Frozen Game Loop» (musikk.mp3 ved siden av spillet, 144 slag i minuttet).
+   Introen spilles én gang per runde, deretter går hoveddelen i loop: fra takt 5 til rett før slutten.
+   Skjøten er lagt på en taktgrense, med en kort overtoning så det ikke klikker.
+   Alle lydeffektene lages i koden med Web Audio – ingen lydfiler. */
+const MUSIC = {fil: 'musikk.mp3', start: 7.0615, end: 73.7028, first: 0.18852, vol: 0.45};
+const SND = {ctx: null, master: null, music: null, sfx: null, noise: null, buf: null, bytes: null, loading: null, cur: null, on: true, ls: 0, le: 0, tick: 0};
+try { SND.on = localStorage.getItem('graabein-galoppen-lyd') !== 'av'; } catch (e) {}
+// musikken lastes ned mens startskjermen vises
+try { fetch(MUSIC.fil).then(r => r.ok ? r.arrayBuffer() : null).then(b => { if (b) SND.bytes = b; }).catch(() => {}); } catch (e) {}
+
+function audioInit(){
+  if (!SND.ctx){
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    try { SND.ctx = new AC(); } catch (e) { return; }
+    const c = SND.ctx, comp = c.createDynamicsCompressor();
+    comp.threshold.value = -12; comp.knee.value = 6; comp.ratio.value = 4; comp.connect(c.destination);
+    SND.master = c.createGain(); SND.master.gain.value = SND.on ? 1 : 0; SND.master.connect(comp);
+    SND.music = c.createGain(); SND.music.gain.value = 1; SND.music.connect(SND.master);
+    SND.sfx = c.createGain(); SND.sfx.gain.value = 0.75; SND.sfx.connect(SND.master);
+    const nb = c.createBuffer(1, c.sampleRate, c.sampleRate), d = nb.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    SND.noise = nb;
+  }
+  if (SND.ctx.state === 'suspended') SND.ctx.resume().catch(() => {});
+}
+/* Finner skjøten i den dekodede låten, legger inn bjeller i juletemaet og toner slutten over i starten av loopen */
+function prepLoop(buf, medBjeller){
+  const sr = buf.sampleRate, chs = [...Array(buf.numberOfChannels)].map((_, i) => buf.getChannelData(i));
+  let first = 0;
+  for (let i = 0; i < chs[0].length; i++){ let v = 0; for (const ch of chs) v += ch[i]; if (Math.abs(v / chs.length) > 0.003){ first = i; break; } }
+  let dl = first / sr - MUSIC.first; if (Math.abs(dl) > 0.1) dl = 0;   // nettlesere hopper ulikt over starten av MP3
+  SND.ls = MUSIC.start + dl; SND.le = Math.min(MUSIC.end + dl, buf.duration - 0.01);
+  if (medBjeller) addBells(buf, dl);
+  const s = Math.round(SND.ls * sr), e = Math.round(SND.le * sr), n = Math.round(0.02 * sr);
+  for (const ch of chs) for (let i = 0; i < n; i++){ const w = i / n * Math.PI / 2; ch[e - n + i] = ch[e - n + i] * Math.cos(w) + ch[s - n + i] * Math.sin(w); }
+}
+function loadMusic(){
+  if (!SND.ctx) return Promise.resolve(null);
+  const tema = jul ? 'jul' : 'vanlig';
+  if (SND.buf && SND.bufTema === tema) return Promise.resolve(SND.buf);
+  if (SND.loading && SND.loadTema === tema) return SND.loading;
+  const get = SND.bytes ? Promise.resolve(SND.bytes) : fetch(MUSIC.fil).then(r => r.arrayBuffer()).then(b => (SND.bytes = b));
+  SND.loadTema = tema;
+  SND.loading = get.then(b => new Promise((res, rej) => SND.ctx.decodeAudioData(b.slice(0), res, rej)))
+    .then(buf => { prepLoop(buf, tema === 'jul'); if (SND.loadTema === tema){ SND.buf = buf; SND.bufTema = tema; } return buf; })
+    .catch(() => { SND.loading = null; return null; });
+  return SND.loading;
+}
+function musicStop(f){
+  const m = SND.cur; SND.cur = null; if (!m || !SND.ctx) return;
+  const t = SND.ctx.currentTime;
+  try { m.g.gain.cancelScheduledValues(t); m.g.gain.setValueAtTime(m.g.gain.value, t); m.g.gain.linearRampToValueAtTime(0, t + f); m.src.stop(t + f + 0.05); } catch (e) {}
+}
+function musicStart(){
+  if (!SND.ctx) return;
+  musicStop(0.15);
+  const runde = startedAt;
+  loadMusic().then(buf => {
+    if (!buf || st !== 'play' || SND.cur || runde !== startedAt) return;
+    const c = SND.ctx, src = c.createBufferSource(), g = c.createGain(), t = c.currentTime;
+    src.buffer = buf; src.loop = true; src.loopStart = SND.ls; src.loopEnd = SND.le;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(MUSIC.vol, t + 0.4);
+    src.connect(g); g.connect(SND.music); src.start(t);
+    SND.cur = {src, g};
+    if (ultra > 0) musicRate(1.08);
+  });
+}
+/* Litt raskere i ultramodus */
+function musicRate(r){ if (SND.cur && SND.ctx) SND.cur.src.playbackRate.setTargetAtTime(r, SND.ctx.currentTime, 0.12); }
+/* Musikken dukker litt når noe stort skjer */
+function duck(d){
+  if (!SND.ctx) return; const g = SND.music.gain, t = SND.ctx.currentTime;
+  g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0.45, t + 0.04); g.setTargetAtTime(1, t + d, 0.25);
+}
+function paintSound(){
+  document.querySelectorAll('.lydknapp').forEach(b => { b.classList.toggle('av', !SND.on); b.setAttribute('aria-label', SND.on ? 'Slå av lyden' : 'Slå på lyden'); b.title = SND.on ? 'Lyd på' : 'Lyd av'; });
+}
+function setSound(on){
+  SND.on = on;
+  try { localStorage.setItem('graabein-galoppen-lyd', on ? 'på' : 'av'); } catch (e) {}
+  if (on) audioInit();
+  if (SND.master && SND.ctx) SND.master.gain.setTargetAtTime(on ? 1 : 0, SND.ctx.currentTime, 0.05);
+  if (on && st === 'play' && !SND.cur) musicStart();
+  paintSound();
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.lydknapp'); if (b){ e.stopPropagation(); setSound(!SND.on); } });
+window.addEventListener('keydown', e => { if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return; if (e.key === 'm' || e.key === 'M') setSound(!SND.on); });
+document.addEventListener('visibilitychange', () => {
+  if (!SND.ctx) return;
+  if (document.hidden) SND.ctx.suspend().catch(() => {}); else SND.ctx.resume().catch(() => {});
+});
+
+/* Byggeklosser for effektene */
+const NOTE = n => 440 * Math.pow(2, (n - 69) / 12);
+function tone(o){
+  const c = SND.ctx, t = o.t, osc = c.createOscillator(), g = c.createGain(), a = o.a || 0.005;
+  osc.type = o.type || 'sine'; osc.frequency.setValueAtTime(o.f, t);
+  if (o.f1) osc.frequency.exponentialRampToValueAtTime(o.f1, t + (o.sweep || o.dur));
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(o.vol, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + o.dur);
+  let out = osc;
+  if (o.lp){ const fl = c.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = o.lp; osc.connect(fl); out = fl; }
+  out.connect(g); g.connect(SND.sfx); osc.start(t); osc.stop(t + o.dur + 0.05);
+}
+function noise(o){
+  const c = SND.ctx, t = o.t, src = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(), a = o.a || 0.005;
+  src.buffer = SND.noise; src.loop = true;
+  fl.type = o.type || 'bandpass'; fl.frequency.setValueAtTime(o.f, t); fl.Q.value = o.q || 1;
+  if (o.f1) fl.frequency.exponentialRampToValueAtTime(o.f1, t + o.dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(o.vol, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + o.dur);
+  src.connect(fl); fl.connect(g); g.connect(SND.sfx); src.start(t, Math.random() * 0.5); src.stop(t + o.dur + 0.05);
+}
+const SFX = {
+  /* riktig duft: et pling som stiger tone for tone mot full kvote */
+  collect(t, q){
+    const pent = [0, 2, 4, 7, 9], s = Math.max(0, Math.min(11, q - 1)), n = 67 + pent[s % 5] + 12 * Math.floor(s / 5);
+    tone({t, type: 'triangle', f: NOTE(n), dur: 0.16, vol: 0.22}); tone({t, type: 'sine', f: NOTE(n + 12), dur: 0.09, vol: 0.07});
+    if (jul){ tone({t, type: 'sine', f: 2637, dur: 0.2, vol: 0.05}); tone({t: t + 0.005, type: 'sine', f: 3951, dur: 0.14, vol: 0.03}); }
+  },
+  /* full kvote: en liten fanfare opp */
+  quota(t){
+    [67, 71, 74, 79, 83].forEach((n, i) => tone({t: t + i * 0.06, type: 'triangle', f: NOTE(n), dur: 0.2, vol: 0.15}));
+    [79, 83, 86].forEach(n => tone({t: t + 0.32, type: 'triangle', f: NOTE(n), dur: 0.55, vol: 0.09}));
+  },
+  star(t){
+    const n = 84 + [0, 4, 7, 12][Math.floor(Math.random() * 4)];
+    tone({t, type: 'sine', f: NOTE(n), dur: 0.12, vol: 0.17}); tone({t: t + 0.04, type: 'sine', f: NOTE(n + 7), dur: 0.14, vol: 0.11});
+  },
+  /* feil duft: et dumt «bonk» */
+  wrong(t){ tone({t, type: 'square', f: 196, f1: 92, dur: 0.24, vol: 0.15, lp: 850}); tone({t, type: 'sine', f: 120, f1: 60, dur: 0.2, vol: 0.28}); },
+  jump(t){ tone({t, type: 'sine', f: 320, f1: 780, dur: 0.14, vol: 0.07, a: 0.012}); noise({t, dur: 0.16, vol: 0.025, type: 'highpass', f: 2600}); },
+  slide(t){ noise({t, dur: 0.3, vol: 0.16, type: 'bandpass', f: 1900, f1: 650, q: 0.8, a: 0.02}); },
+  land(t){ tone({t, type: 'sine', f: 115, f1: 55, dur: 0.08, vol: 0.09}); },
+  /* krasj i stein: et smell, så ruller ulven */
+  crash(t){
+    tone({t, type: 'sine', f: 150, f1: 36, dur: 0.38, vol: 0.5}); noise({t, dur: 0.3, vol: 0.35, type: 'lowpass', f: 1000, f1: 180, q: 0.7});
+    for (let i = 0; i < 6; i++) noise({t: t + 0.2 + i * 0.13, dur: 0.12, vol: 0.13 * (1 - i / 7), type: 'lowpass', f: 420, q: 1.2, a: 0.02});
+    duck(0.9);
+  },
+  /* medalje: trompetaktig fanfare med glitter */
+  medal(t){
+    [72, 76, 79, 84].forEach((n, i) => {
+      const L = i === 3 ? 0.55 : 0.16;
+      tone({t: t + i * 0.075, type: 'square', f: NOTE(n), dur: L, vol: 0.06, lp: 2600}); tone({t: t + i * 0.075, type: 'triangle', f: NOTE(n), dur: L + 0.04, vol: 0.15});
+    });
+    noise({t: t + 0.22, dur: 0.6, vol: 0.06, type: 'highpass', f: 6000}); duck(0.6);
+    if (jul) for (let i = 0; i < 6; i++){ noise({t: t + 0.25 + i * 0.07, dur: 0.08, vol: 0.07, type: 'highpass', f: 6500}); tone({t: t + 0.25 + i * 0.07, type: 'sine', f: 2630 * (1 + 0.07 * (i % 3)), dur: 0.12, vol: 0.03}); }
+  },
+  /* medaljen er tapt: tre toner ned */
+  lost(t){ [67, 63, 60].forEach((n, i) => { tone({t: t + i * 0.13, type: 'sawtooth', f: NOTE(n), f1: NOTE(n) * 0.96, dur: i === 2 ? 0.45 : 0.2, vol: 0.18, lp: 1300}); tone({t: t + i * 0.13, type: 'triangle', f: NOTE(n - 12), dur: i === 2 ? 0.45 : 0.2, vol: 0.12}); }); },
+  ultra(t){
+    tone({t, type: 'sawtooth', f: 180, f1: 1400, sweep: 0.5, dur: 0.6, vol: 0.12, lp: 3200});
+    [72, 76, 79, 83, 86].forEach((n, i) => tone({t: t + 0.45 + i * 0.04, type: 'triangle', f: NOTE(n), dur: 0.6, vol: 0.09}));
+    noise({t: t + 0.4, dur: 0.8, vol: 0.06, type: 'highpass', f: 5000}); duck(1.0);
+  },
+  ultraEnd(t){ tone({t, type: 'triangle', f: 1100, f1: 260, dur: 0.45, vol: 0.12}); },
+  /* mannen er fanget: klokkespill og «tsjing» for +10s */
+  caught(t){
+    [88, 91, 96].forEach((n, i) => { tone({t: t + i * 0.09, type: 'sine', f: NOTE(n), dur: 0.55, vol: 0.18}); tone({t: t + i * 0.09, type: 'sine', f: NOTE(n) * 2.76, dur: 0.22, vol: 0.035}); });
+    tone({t, type: 'square', f: 523, f1: 1046, sweep: 0.12, dur: 0.16, vol: 0.05, lp: 3000}); noise({t: t + 0.02, dur: 0.4, vol: 0.06, type: 'highpass', f: 7000});
+    duck(0.7);
+  },
+  /* klokka teller opp etter +10s */
+  count(t){ tone({t, type: 'sine', f: 1568, f1: 2093, sweep: 0.03, dur: 0.06, vol: 0.07}); },
+  /* de siste sekundene tikker */
+  tick(t, last){ tone({t, type: 'square', f: last ? 1320 : 990, dur: 0.05, vol: last ? 0.12 : 0.075, lp: 4000}); },
+  wrongLost(t){ SFX.wrong(t); SFX.lost(t + 0.18); },
+  crashLost(t){ SFX.crash(t); SFX.lost(t + 0.4); },
+  /* slutt på runden */
+  end(t){ [67, 72, 76].forEach((n, i) => tone({t: t + i * 0.12, type: 'triangle', f: NOTE(n), dur: 0.2, vol: 0.14})); [72, 76, 79].forEach(n => tone({t: t + 0.42, type: 'triangle', f: NOTE(n), dur: 0.9, vol: 0.09})); }
+};
+function play(name, ...args){
+  const c = SND.ctx; if (!c || !SND.on || c.state !== 'running') return;
+  try { SFX[name](c.currentTime + 0.005, ...args); } catch (e) {}
+}
+
+/* ---------- Spillhendelser ---------- */
+function collect(it){
+  q++; got++;
+  play(q >= KVOTE ? 'quota' : 'collect', q);
+  const pts = 10 * mult * (medal ? 2 : 1); score += pts;
+  const iy = gY(it.w) - it.h;
+  burst(it.w, iy, it.s.lys, 10, 3);
+  floatTxt(it.w, iy, '+' + pts, it.s.lys);
+  flyers.push({s: it.s, x: sx(it.w), y: sy(iy), t: 0});
+  if (q >= KVOTE){
+    done++; if (!learned.includes(it.s)) learned.push(it.s);
+    const bonus = 50 * mult * (medal ? 2 : 1); score += bonus;
+    mult = Math.min(5, mult + 1);
+    for (let i = 0; i < 3; i++) burst(D + 1 + i, gY(D + 1) - 2, it.s.lys, 14, 5);
+    nextTarget();
+    bigBanner(target, it.s, bonus);
+    $('call').classList.add('off'); callTimer = 0;
+  }
+  renderObj();
+}
+/* Fjerner alt foran ulven med gnister og gir en rolig stund før neste ting */
+function clearRoad(spd){
+  for (const it of items) if (!it.taken && it.w > D - 0.5){ it.taken = true; burst(it.w, gY(it.w) - it.h, it.s.lys, 5, 2); }
+  lastLand = Math.max(lastLand > D ? D : lastLand, D + Math.max(spd * 1.6, (W - WX) / U + 3));
+}
+function takeMedal(it){
+  medal = true; medals++; medalCount = Math.min(MEDALS_TO_ULTRA, medalCount + 1); flashT = 1;
+  const iy = gY(it.w) - it.h;
+  burst(it.w, iy, [242, 193, 78], 30, 6); burst(it.w, iy, [255, 255, 255], 12, 4);
+  flyers.push({s: MEDAL, x: sx(it.w), y: sy(iy), t: 0, to: 'med'});
+  $('mult').classList.add('gull'); $('call').classList.add('off'); callTimer = 0;
+  if (medalCount >= MEDALS_TO_ULTRA){ startUltra(); return; }
+  play('medal');
+  banner('Medalje ' + medalCount + ' av ' + MEDALS_TO_ULTRA, '#fff', 'Graabein-medalje!', '#f2c14e', 'Dobbel poeng og høyere fart – helt til du tar feil', drawMedal, 2000);
+  clearRoad(baseSpeed(time) * BOOST);
+  renderMed(true);
+}
+function loseMedal(){
+  medal = false;
+  $('mult').classList.remove('gull');
+}
+let ultraK = 0;
+function startUltra(){
+  ultraK = 0;
+  play('ultra'); musicRate(1.08);
+  ultra = ULTRA_T; ultraStars = 0; ultras++; flashT = 1;
+  for (const it of items) if (!it.taken){ it.s = STAR; it.morph = 1; }
+  banner('6 medaljer!', '#f2c14e', 'Ultramodus!', '#fff3a0', 'Alt er stjerner – samle alt du kan på 5 sekunder', drawStar, 2000);
+  renderMed(true);
+}
+function endUltra(){
+  play('ultraEnd'); musicRate(1);
+  ultra = 0; medalCount = 0;
+  clearRoad(baseSpeed(time) * (medal ? BOOST : 1));
+  callout('Ultramodus er over', ultraStars + ' stjerner', '#fff3a0');
+  renderMed();
+}
+function collectStar(it){
+  ultraStars++; play('star');
+  const pts = 20 * mult * (medal ? 2 : 1); score += pts;
+  const iy = gY(it.w) - it.h;
+  burst(it.w, iy, [255, 243, 160], 8, 3);
+  floatTxt(it.w, iy, '+' + pts, '#fff3a0');
+  flyers.push({s: STAR, x: sx(it.w), y: sy(iy), t: 0, to: 'med'});
+  if (ultraStars % STAR_ROW === 0){ const b = 100 * mult * (medal ? 2 : 1); score += b; floatTxt(it.w, iy - 1, 'Full rekke! +' + b, '#fff200'); }
+  renderMed(true);
+}
+function hitWrong(it){
+  wrongs++;
+  const hadMedal = medal;
+  play(hadMedal ? 'wrongLost' : 'wrong');
+  if (medal){ loseMedal(); lossT = 1; fallers.push({x: WX, y: sy(gY(D) - jumpH) - U * 1.2, vx: -U * 1.5, vy: -U * 5, rot: 0, t: 0}); }
+  q = Math.max(0, q - 1);
+  const iy = gY(it.w) - it.h;
+  burst(it.w, iy, it.s.lys, 12, 4); burst(it.w, iy, [231, 114, 27], 6, 3);
+  floatTxt(it.w, iy, 'Feil!', '#ff6a3d');
+  hurt = 0.5; shake = 0.25;
+  if (hadMedal){ banner(it.s.navn + ' var feil duft', it.s.lys, 'Medaljen er tapt', '#ff4d3a', 'Farten og dobbel poeng er borte', lostMedalIcon, 1800); shake = 0.45; }
+  else callout('Feil: ' + it.s.navn, 'Kvoten går ned', it.s.lys);
+  badObj(); renderObj();
+}
+function crash(it){
+  crashT = CRASH_T; crashes++; mult = 1;
+  const hadMedal = medal;
+  play(hadMedal ? 'crashLost' : 'crash');
+  if (medal){ loseMedal(); lossT = 1; fallers.push({x: WX, y: sy(gY(D)) - U * 1.2, vx: -U * 1.5, vy: -U * 5, rot: 0, t: 0}); }
+  jumpH = 0; jumpV = 0; onGround = true; slideT = 0; slideQueued = false; buffer = 0;
+  if (man && man.gap < manStartGap() - 0.01) man.flee = true;
+  burst(it.w, gY(it.w) - 0.3, [150, 152, 158], 18, 4); shake = 0.45;
+  // ingen feil eller steiner rett etter krasjet, så man rekker å komme seg
+  const reach = D + speedNow() * (CRASH_T + 0.8);
+  for (const o of items) if (!o.taken && o.w > D - 0.5 && o.w < reach && (o.s === STONE || (o.s !== target && o.s !== MEDAL && o.s !== STAR))){ o.taken = true; burst(o.w, gY(o.w) - o.h, o.s.lys, 4, 2); }
+  if (hadMedal) banner('Krasj i steinen', '#ff6a3d', 'Medaljen er tapt', '#ff4d3a', 'Multiplikatoren er tilbake på x1', lostMedalIcon, 1800);
+  else callout('Krasj!', 'Multiplikatoren er tilbake på x1', '#ff6a3d');
+}
+function doSlide(){
+  if (st !== 'play' || crashT > 0) return;
+  if (!onGround){ jumpV = Math.min(jumpV, -JV0 * 1.2); slideQueued = true; buffer = 0; return; }
+  if (slideT <= 0) play('slide');
+  slideT = slideDur();
+}
+function doJump(){
+  if (st !== 'play' || crashT > 0) return;
+  if (onGround){ play('jump'); onGround = false; jumpV = JV0; buffer = 0; slideT = 0; slideQueued = false; burst(D - 0.3, gY(D - 0.3), [200, 200, 205], 5, 1.5); }
+  else buffer = 0.14;
+}
+
+/* ---------- Oppdatering ---------- */
+function update(dt){
+  const playing = st === 'play';
+  if (playing){ time += dt; if (time >= roundLen()){ time = roundLen(); endGame(); } }
+  if (crashT > 0) crashT = Math.max(0, crashT - dt);
+  const v = speedNow() * (crashT > 0 ? 0.45 + 0.55 * (1 - crashT / CRASH_T) : 1);
+  D += v * dt;
+  if (playing) updateMan(dt, v);
+  for (const m of manDown) m.t += dt;
+  manDown = manDown.filter(m => m.t < 8 && sx(m.w) > -U * 5);
+  updatePlus(dt);
+  updateGifts(dt);
+  rollAng = crashT > 0 ? rollAng + v * dt / BALL_R : 0;
+  if (!onGround){
+    jumpV -= JG * dt; jumpH += jumpV * dt;
+    if (jumpH <= 0){ jumpH = 0; jumpV = 0; onGround = true; phase = 0.14; if (slideQueued){ slideQueued = false; slideT = slideDur(); play('slide'); } else if (st === 'play') play('land'); for (let i = 0; i < 6; i++) parts.push({x: D + (Math.random() - 0.5), y: gY(D), vx: -1 - Math.random() * 2, vy: -1 - Math.random(), life: 0, max: 0.5, r: 0.08 + Math.random() * 0.08, col: [200, 200, 205], g: 1, snow: true}); if (buffer > 0) doJump(); }
+  }
+  if (buffer > 0) buffer -= dt;
+  if (slideT > 0) slideT -= dt;
+  // ulven reiser seg ikke midt under en rad, og holder du fingeren nede, sklir den videre
+  if (onGround && slideT > 0 && slideT < 0.12 && ((touch && touch.hold) || items.some(it => !it.taken && it.h > 1 && it.h < 2.1 && Math.abs(it.w - D) < 1.9 && it.s !== target && it.s !== MEDAL && it.s !== STAR))) slideT = 0.12;
+  const sliding = onGround && slideT > 0;
+  slideBlend += ((sliding ? 1 : 0) - slideBlend) * Math.min(1, dt * 16);
+  if (onGround && !sliding && crashT <= 0) phase = (phase + dt * (2.2 + v * 0.085)) % 1;
+  if (crashT > 0 && Math.random() < 0.5) parts.push({x: D + (Math.random() - 0.5), y: gY(D) - 0.1, vx: -1 - Math.random() * 2, vy: -1 - Math.random() * 1.5, life: 0, max: 0.5, r: 0.07 + Math.random() * 0.08, col: [190, 190, 195], g: 2, dust: true});
+  airBlend = onGround ? Math.max(0, airBlend - dt * 9) : Math.min(1, airBlend + dt * 7);
+  const slopeA = Math.atan(gSlope(D)) * TILT;
+  const angT = onGround ? slopeA : slopeA - 0.25 * (jumpV / JV0);
+  wAng += (angT - wAng) * Math.min(1, dt * 10);
+  const ahead = (gY(D + 10) - gY(D)) / 10;
+  const camT = 0.08 * H / U - 0.45 * jumpH + 3 * (ahead - 0.36);
+  camOff += (camT - camOff) * Math.min(1, dt * 5);
+  camY = gY(D) + camOff;
+  boost += ((medal ? 1 : 0) - boost) * Math.min(1, dt * 3);
+  ultraBlend += ((ultra > 0 ? 1 : 0) - ultraBlend) * Math.min(1, dt * 4);
+  if (ultra > 0 && playing){ ultra -= dt; medLbl(); if (ultra <= 0) endUltra(); }
+  if (lossT > 0) lossT = Math.max(0, lossT - dt * 1.2);
+  for (const f of fallers){ f.t += dt; f.vy += U * 14 * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.rot += dt * 6; }
+  fallers = fallers.filter(f => f.t < 1.3);
+  if (ultra > 0){ for (let i = 0; i < 2; i++) parts.push({x: D - 0.5 - Math.random(), y: gY(D) - jumpH - 0.3 - Math.random(), vx: -3 - Math.random() * 3, vy: -1 + Math.random() * 2, life: 0, max: 0.5, r: 0.05 + Math.random() * 0.06, col: rgb(SCENTS[Math.floor(Math.random() * 6)].lys), g: 0}); }
+  if (flashT > 0) flashT = Math.max(0, flashT - dt);
+  if (medal){ goldT -= dt; if (goldT <= 0){ goldT = 0.03; parts.push({x: D - 0.6 + Math.random() * 1.2, y: gY(D) - jumpH - 0.4 - Math.random() * 0.8, vx: -2 - Math.random() * 2, vy: -0.5 + Math.random(), life: 0, max: 0.6, r: 0.04 + Math.random() * 0.05, col: [242, 193, 78], g: 0}); } }
+  if (hurt > 0) hurt -= dt;
+  if (shake > 0) shake -= dt;
+  if (callTimer > 0){ callTimer -= dt; if (callTimer <= 0) $('call').classList.add('off'); }
+  if (fade < 1) fade = Math.min(1, fade + dt / 1.3);
+  kVis += ((playing ? q / KVOTE : 0.4) - kVis) * Math.min(1, dt * 3);
+  if (!playing && st === 'menu'){ menuT += dt; if (menuT > 3.5){ menuT = 0; menuI = (menuI + 1) % SCENTS.length; themeA = themeB; themeB = SCENTS[menuI]; fade = 0; } }
+  if (playing){
+    const aheadU = (W - WX) / U;
+    while (lastLand < D + aheadU + 3) spawnSlot();
+    const circ = wolfCircles(D, jumpH, wAng, sliding);
+    for (const it of items){
+      if (crashT > 0) break;
+      if (it.taken || it.w < D - 3 || it.w > D + 3) continue;
+      if (touches(circ, it)){ it.taken = true; if (it.s === STONE) crash(it); else if (it.s === MEDAL) takeMedal(it); else if (it.s === STAR) collectStar(it); else if (it.s === target) collect(it); else hitWrong(it); }
+    }
+  }
+  items = items.filter(it => !it.taken && it.w > D - WX / U - 2);
+  for (const it of items) if (it.morph > 0) it.morph = Math.max(0, it.morph - dt * 2.5);
+  if (sliding){ sprayT -= dt; if (sprayT <= 0){ sprayT = 0.025; parts.push({x: D + 0.7 * WS, y: gY(D + 0.7) - 0.05, vx: 1 + Math.random() * 2, vy: -1.5 - Math.random() * 2, life: 0, max: 0.4, r: 0.05 + Math.random() * 0.07, col: [225, 226, 230], g: 6, dust: true}); } }
+  else if (onGround){ dustT -= dt; if (dustT <= 0){ dustT = 0.05; parts.push({x: D - 0.4 * WS, y: gY(D - 0.4) - 0.05, vx: -0.6 - Math.random() * 0.8, vy: -0.6 - Math.random() * 0.8, life: 0, max: 0.45, r: 0.05 + Math.random() * 0.06, col: [205, 206, 210], g: 0.5, dust: true}); } }
+  for (const p of parts){ p.life += dt; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; }
+  parts = parts.filter(p => p.life < p.max);
+  for (const f of floats) f.t += dt;
+  floats = floats.filter(f => f.t < 0.9);
+  for (const f of flyers) f.t += dt;
+  flyers = flyers.filter(f => f.t < 0.45);
+  if (playing){ const L = Math.ceil(roundLen() - time); if (L > 5) SND.tick = 0; else if (L > 0 && L !== SND.tick){ SND.tick = L; play('tick', L <= 3); } }
+  const left = Math.max(0, Math.ceil(ROUND + visExtra - time));
+  const hud = score + '|' + mult + '|' + medal + '|' + left;
+  if (hud !== lastHud){
+    lastHud = hud; $('score').textContent = score; $('mult').textContent = 'x' + mult * (medal ? 2 : 1);
+    $('time').textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+    const k = $('klokke'); k.classList.toggle('gul', playing && left <= 20 && left > 10); k.classList.toggle('rod', playing && left <= 10);
+  }
+}
+
+/* ---------- Tegning ---------- */
+function render(now){
+  NOW = now;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  drawWorld(ctx, fade < 1 ? themeA : themeB, kVis, now);
+  if (fade < 1){ ctx.globalAlpha = fade; drawWorld(ctx, themeB, kVis, now); ctx.globalAlpha = 1; }
+  if (ultraBlend > 0.02){ const c = jul ? JULFARGER[Math.floor(now / 400) % JULFARGER.length] : SCENTS[Math.floor(now / 400) % SCENTS.length].lys; ctx.fillStyle = css(c, 0.5 * ultraBlend); ctx.fillRect(0, 0, W, H); }
+  drawSnow(ctx, now, false);
+  ctx.save();
+  if (shake > 0) ctx.translate((Math.random() - 0.5) * 8 * shake / 0.25, (Math.random() - 0.5) * 8 * shake / 0.25);
+  drawGround(ctx, themeB);
+  drawStones(ctx, themeB);
+  drawMen(ctx);
+  drawGifts(ctx);
+  // ingredienser
+  for (const it of items){
+    const x = sx(it.w); if (x < -SPR || x > W + SPR) continue;
+    if (it.s === STONE) continue;
+    const y = sy(gY(it.w) - it.h) + Math.sin(now * 0.004 + it.ph) * U * 0.06;
+    const sc = (1 + (it.morph || 0) * 0.5) * (it.s === MEDAL ? 1.3 * (1 + 0.06 * Math.sin(now * 0.01)) : it.s === STAR ? 1.2 * (1 + 0.08 * Math.sin(now * 0.015 + it.ph)) : 1);
+    ctx.drawImage(it.s.spr, x - SPR * sc / 2, y - SPR * sc / 2, SPR * sc, SPR * sc);
+  }
+  // støv og gnister
+  for (const p of parts){
+    const a = 1 - p.life / p.max;
+    const sn = jul && (p.dust || p.snow);
+    ctx.fillStyle = css(sn ? [248, 251, 255] : p.col, (sn ? 0.65 : p.dust ? 0.35 : 0.9) * a);
+    ctx.beginPath(); ctx.arc(sx(p.x), sy(p.y), Math.max(0.5, p.r * U * (p.dust ? 1 + p.life * 2 : 1)), 0, 7); ctx.fill();
+  }
+  // ulven
+  const blink = hurt > 0 && Math.floor(hurt * 18) % 2 === 0;
+  if (!blink){
+    const ct = crashT > 0 ? 1 - crashT / CRASH_T : 0;
+    const curl = crashT <= 0 ? 0 : ct < 0.18 ? ct / 0.18 : ct > 0.82 ? (1 - ct) / 0.18 : 1;
+    const P = crashT > 0 ? wolfPose(ct < 0.5 ? 0.5 : 0.96, ct < 0.5 ? 0 : 1 - curl, 0, curl) : wolfPose(phase, airBlend, slideBlend);
+    if (boost > 0.05){ const cx = WX + U * 0.3, cy = sy(gY(D) - jumpH) - U * 0.9, rg = ctx.createRadialGradient(cx, cy, U * 0.2, cx, cy, U * 2.2); rg.addColorStop(0, `rgba(242,193,78,${0.45 * boost})`); rg.addColorStop(1, 'rgba(242,193,78,0)'); ctx.fillStyle = rg; ctx.fillRect(cx - U * 2.2, cy - U * 2.2, U * 4.4, U * 4.4); }
+    // skygge på bakken
+    ctx.fillStyle = `rgba(0,0,0,${0.35 * Math.max(0.2, 1 - jumpH / 2.5)})`;
+    ctx.beginPath(); ctx.ellipse(WX, sy(gY(D)) + U * 0.02, U * 0.9 * WS, U * 0.1, wAng, 0, 7); ctx.fill();
+    ctx.save();
+    ctx.translate(WX, sy(gY(D) - jumpH));
+    ctx.rotate(wAng);
+    if (crashT > 0){ const c = U * WS * 0.7; ctx.translate(0, -c); ctx.rotate(curl * (ct < 0.5 ? 1.4 : -0.6)); ctx.scale(1 - 0.35 * curl, 1 - 0.35 * curl); ctx.translate(0, c); ctx.globalAlpha = Math.max(0, 1 - curl * 1.25); }
+    ctx.scale(U * WS, U * WS);
+    if (ctx.globalAlpha > 0.01) drawWolf(ctx, P);
+    ctx.restore();
+    if (curl > 0.2){
+      const bounce = Math.abs(Math.sin(ct * Math.PI * 2.4)) * (1 - ct) * U * 0.7;
+      ctx.save(); ctx.globalAlpha = Math.min(1, (curl - 0.2) * 1.6);
+      ctx.translate(WX, sy(gY(D)) - BALL_R * U - bounce); ctx.rotate(rollAng); ctx.scale(BALL_R * U * (0.75 + 0.25 * curl), BALL_R * U * (0.75 + 0.25 * curl));
+      drawWolfBall(ctx); ctx.restore();
+    }
+  }
+  // tekst som stiger
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const f of floats){
+    ctx.globalAlpha = 1 - f.t / 0.9;
+    ctx.font = `800 ${Math.round(U * 0.55)}px Montserrat, system-ui, sans-serif`;
+    ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.6)';
+    const x = sx(f.w), y = sy(f.y) - U * 0.6 - f.t * U * 1.4;
+    ctx.strokeText(f.text, x, y); ctx.fillStyle = f.col; ctx.fillText(f.text, x, y);
+  }
+  ctx.globalAlpha = 1;
+  drawSnow(ctx, now, true);
+  drawPlus(ctx);
+  ctx.restore();
+  vignette(ctx, fade < 1 ? mix(themeA.lys, themeB.lys, fade) : themeB.lys, 0.34);
+  if (boost > 0.02 && ultra <= 0) vignette(ctx, [242, 193, 78], boost * (Math.floor(now / 250) % 2 ? 0.7 : 0.18));
+  if (ultraBlend > 0.02) vignette(ctx, [255, 255, 255], 0.35 * ultraBlend);
+  if (lossT > 0){ vignette(ctx, [255, 60, 40], 0.75 * lossT); ctx.fillStyle = `rgba(255,40,20,${0.18 * lossT})`; ctx.fillRect(0, 0, W, H); }
+  if (flashT > 0){ ctx.fillStyle = `rgba(255,236,170,${0.5 * flashT * Math.abs(Math.sin(flashT * Math.PI * 3))})`; ctx.fillRect(0, 0, W, H); }
+  // ingredienser som flyr ned til kvotelinjen
+  for (const f of fallers){ const s = SPR * 1.3; ctx.save(); ctx.globalAlpha = Math.max(0, 1 - f.t / 1.3); ctx.translate(f.x, f.y); ctx.rotate(f.rot); ctx.drawImage(MEDAL.spr, -s / 2, -s / 2, s, s); ctx.restore(); }
+  if (flyers.length){
+    const r1 = $('malIcon').getBoundingClientRect(), mr = $('medSlots').getBoundingClientRect();
+    for (const f of flyers){
+      const r = f.to === 'med' ? {left: mr.left + Math.max(0, Math.min(mr.width - 32, (f.s === STAR ? (ultraStars - 1) % STAR_ROW * 31 : (medalCount - 1) * 37))), top: mr.top, width: 32, height: 32} : r1;
+      const tx = r.left + r.width / 2, ty = r.top + r.height / 2;
+      const t = f.t / 0.45, e = t * t * (3 - 2 * t), x = f.x + (tx - f.x) * e, y = f.y + (ty - f.y) * e - Math.sin(t * Math.PI) * U * 1.2, s = SPR * (1 - 0.35 * e);
+      ctx.globalAlpha = 1 - t * 0.3; ctx.drawImage(f.s.spr, x - s / 2, y - s / 2, s, s);
+    }
+    ctx.globalAlpha = 1;
+  }
+}
+
+let last = performance.now();
+function loop(now){
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (!paused){ update(dt); render(now); }
+  requestAnimationFrame(loop);
+}
+
+/* ---------- Ukas toppliste ---------- */
+/* Lagres i Firebase-prosjektet «graabein-spill» (Firestore i Stockholm, gratisplanen), samlingen «poeng».
+   Hver poengsum får ukenummer og tidspunkt. Listen viser bare denne uka, så den nullstilles av seg selv
+   natt til mandag (søndag kl. 24.00 norsk tid). Ingen e-post eller annet enn navnet lagres.
+   Topplisten virker ikke i forhåndsvisningen i Claude, bare når spillet ligger på nett. */
+const FB = {prosjekt: 'graabein-spill', nokkel: 'AIzaSyDAX8qnoFPSVsTUNlB3WHiBvrB1i__idug'};
+const FS = 'https://firestore.googleapis.com/v1/projects/' + FB.prosjekt + '/databases/(default)/documents';
+const STYGT = {"del": ["fitte", "fitta", "knull", "fuck", "cunt", "nigger", "nigga", "nigg", "neger", "faggot", "whore", "hitler", "pedofil", "horunge", "fisse", "kneppe", "rasshøl", "rasshull", "rævhøl", "jævla", "jævel", "javla", "jaevla", "bitch", "penis", "vagina", "dildo", "porno", "retard", "homse", "svartskalle", "pakkis", "voldta", "kuken", "pikken", "motherf", "wanker", "asshole", "bollocks", "twat", "jizz", "dickhead", "fanden", "helvete", "satan", "fvck", "phuck", "fucc"], "start": ["kuk", "pikk", "hore", "fuk", "cock", "sex", "nazi", "rape", "pedo", "faen", "ræv", "pule", "puling", "tits", "dick"], "hel": ["slut", "pik", "cum", "anal", "homo", "hora", "kkk", "isis", "heil", "mongo", "mongis", "soper", "ass", "arse", "fan", "piss", "dritt"]};
+const NAVN_TEGN = /^[A-Za-z0-9ÆØÅæøåÄÖÜäöüÉéÈèÁáÓóÚúÍíÑñ][A-Za-z0-9ÆØÅæøåÄÖÜäöüÉéÈèÁáÓóÚúÍíÑñ ._-]*$/;
+const LEET = {'0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '7': 't', '8': 'b', '@': 'a', '$': 's', '!': 'i', '€': 'e', '|': 'i'};
+const enkel = s => s.toLowerCase().replace(/[0134578@$!€|]/g, c => LEET[c]).replace(/[éèê]/g, 'e').replace(/[áà]/g, 'a').replace(/[óò]/g, 'o').replace(/[úù]/g, 'u').replace(/[íì]/g, 'i').replace(/ä/g, 'æ').replace(/ö/g, 'ø').replace(/ü/g, 'u');
+const dobbelt = s => s.replace(/(.)\1+/g, '$1');
+/* Sjekker navnet mot ordlisten og vanlige triks: tall for bokstaver, tegn eller mellomrom mellom bokstavene,
+   doble bokstaver og ord skrevet sammen (KulKuk). Korte ord stoppes bare alene eller først i et ord. */
+function stygt(raw){
+  const delt = raw.replace(/([a-zæøåäöü])([A-ZÆØÅÄÖÜ])/g, '$1 $2');
+  let ord = enkel(delt).split(/[^a-zæøå]+/).filter(Boolean);
+  // enkeltbokstaver etter hverandre («k u k») slås sammen
+  const sammen = []; let buf = '';
+  for (const o of ord){ if (o.length === 1) buf += o; else { if (buf) { sammen.push(buf); buf = ''; } sammen.push(o); } }
+  if (buf) sammen.push(buf);
+  ord = sammen;
+  const alt = dobbelt(ord.join(''));
+  if (STYGT.del.some(w => alt.includes(dobbelt(w)))) return true;
+  for (const o of ord.concat([ord.join('')])){
+    const d = dobbelt(o);
+    if (STYGT.start.some(w => o.startsWith(w) || d === dobbelt(w) || (dobbelt(w).length >= 4 && d.startsWith(dobbelt(w))))) return true;
+    if (STYGT.hel.some(w => o === w || d === dobbelt(w))) return true;
+  }
+  return false;
+}
+function sjekkNavn(raw){
+  const n = String(raw || '').replace(/\s+/g, ' ').trim();
+  if (n.length < 2) return {feil: 'Skriv minst to tegn.'};
+  if (n.length > 14) return {feil: 'Høyst 14 tegn.'};
+  if (!NAVN_TEGN.test(n)) return {feil: 'Bruk bare bokstaver, tall og mellomrom.'};
+  if (stygt(n)) return {feil: 'Det navnet kan vi ikke vise. Velg et annet.'};
+  return {navn: n};
+}
+/* Uke-nummer fra mandag til søndag i norsk tid (samme regning som i databasereglene) */
+function osloTid(d){
+  const f = new Intl.DateTimeFormat('en-GB', {timeZone: 'Europe/Oslo', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23'});
+  const p = {}; for (const x of f.formatToParts(d)) p[x.type] = +x.value;
+  return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+}
+const ukeNr = (d = new Date()) => Math.floor((osloTid(d) + 259200000) / 604800000);
+function nullstillesOm(){
+  const lokal = osloTid(new Date()), slutt = (ukeNr() + 1) * 604800000 - 259200000, ms = Math.max(0, slutt - lokal);
+  const d = Math.floor(ms / 86400000), t = Math.floor(ms % 86400000 / 3600000), m = Math.floor(ms % 3600000 / 60000);
+  return d > 0 ? d + ' d ' + t + ' t' : t > 0 ? t + ' t ' + m + ' min' : m + ' min';
+}
+const TL = {liste: null, status: '', minId: null, lagret: false, laster: false, navn: ''};
+try { TL.navn = localStorage.getItem('graabein-galoppen-navn') || ''; } catch (e) {}
+async function hentListe(){
+  TL.laster = true; tegnListe();
+  try {
+    const q = {structuredQuery: {from: [{collectionId: 'poeng'}], where: {fieldFilter: {field: {fieldPath: 'uke'}, op: 'EQUAL', value: {integerValue: String(ukeNr())}}},
+      orderBy: [{field: {fieldPath: 'poeng'}, direction: 'DESCENDING'}], limit: 100}};
+    const r = await fetch(FS + ':runQuery?key=' + FB.nokkel, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(q)});
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const rader = (await r.json()).filter(x => x.document).map(x => ({id: x.document.name.split('/').pop(), navn: x.document.fields.navn.stringValue, poeng: +x.document.fields.poeng.integerValue}));
+    // hvert navn vises bare med sin beste poengsum
+    const sett = new Set(); TL.liste = rader.filter(x => { const k = x.navn.toLowerCase(); if (sett.has(k)) return false; sett.add(k); return true; });
+    TL.status = '';
+  } catch (e) { TL.liste = null; TL.status = /claude|localhost|^$/.test(location.hostname) || location.protocol === 'file:' ? 'Topplisten virker når spillet ligger på nett.' : 'Fikk ikke hentet topplisten. Prøv igjen senere.'; }
+  TL.laster = false; tegnListe();
+}
+async function lagrePoeng(){
+  const inp = $('tlNavn'), msg = $('tlMelding'); if (!inp || TL.lagret) return;
+  const s = sjekkNavn(inp.value);
+  if (s.feil){ msg.textContent = s.feil; msg.className = 'feil'; inp.focus(); return; }
+  const knapp = $('tlLagre'); knapp.disabled = true; msg.textContent = 'Lagrer …'; msg.className = '';
+  const id = Array.from(crypto.getRandomValues(new Uint8Array(10)), b => b.toString(16).padStart(2, '0')).join('');
+  const navn = 'projects/' + FB.prosjekt + '/databases/(default)/documents/poeng/' + id;
+  const sek = Math.max(5, Math.min(200, Math.round(time)));
+  const body = {writes: [{update: {name: navn, fields: {navn: {stringValue: s.navn}, poeng: {integerValue: String(score)}, sek: {integerValue: String(sek)}, uke: {integerValue: String(ukeNr())}, v: {integerValue: '1'}}},
+    currentDocument: {exists: false}, updateTransforms: [{fieldPath: 'tid', setToServerValue: 'REQUEST_TIME'}]}]};
+  try {
+    const r = await fetch(FS + ':commit?key=' + FB.nokkel, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+    if (!r.ok) throw new Error(r.status === 403 ? 'avvist' : 'HTTP ' + r.status);
+    TL.lagret = true; TL.minId = id; TL.navn = s.navn;
+    try { localStorage.setItem('graabein-galoppen-navn', s.navn); } catch (e) {}
+    msg.textContent = ''; hentListe();
+  } catch (e) {
+    knapp.disabled = false;
+    msg.className = 'feil';
+    msg.textContent = e.message === 'avvist' ? 'Det navnet kan vi ikke vise. Velg et annet.' : /claude/.test(location.hostname) || location.protocol === 'file:' ? 'Topplisten virker når spillet ligger på nett.' : 'Fikk ikke lagret. Prøv igjen.';
+  }
+}
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
+/* Topplisten som HTML: skjema for navnet (bare på sluttskjermen) og de ti beste denne uka */
+function listeHTML(medSkjema){
+  return `<div class="tl"><div class="tl-hode"><b>Ukas toppliste</b><small id="tlOm">Nullstilles søndag kl. 24.00 · om ${nullstillesOm()}</small></div>
+    ${medSkjema ? `<form id="tlSkjema" class="tl-skjema" autocomplete="off"><input id="tlNavn" maxlength="14" placeholder="Navnet ditt" value="${esc(TL.navn)}" aria-label="Navnet ditt" enterkeyhint="done"><button class="pri" id="tlLagre" type="submit">Lagre</button></form><p id="tlMelding"></p>` : ''}
+    <ol id="tlListe"></ol></div>`;
+}
+function tegnListe(){
+  const ol = $('tlListe'); if (!ol) return;
+  if (TL.laster && !TL.liste){ ol.innerHTML = '<li class="info">Henter listen …</li>'; return; }
+  if (!TL.liste){ ol.innerHTML = `<li class="info">${esc(TL.status || 'Ingen poeng ennå denne uka.')}</li>`; return; }
+  if (!TL.liste.length){ ol.innerHTML = '<li class="info">Ingen poeng ennå denne uka. Bli den første!</li>'; return; }
+  const mitt = TL.lagret ? TL.liste.findIndex(x => x.navn.toLowerCase() === TL.navn.toLowerCase()) : -1;
+  let html = TL.liste.slice(0, 10).map((x, i) => `<li class="${i === mitt ? 'meg' : ''}"><span class="nr">${i + 1}</span><span class="nv">${esc(x.navn)}</span><span class="pg">${x.poeng.toLocaleString('nb-NO')}</span></li>`).join('');
+  if (mitt >= 10) html += `<li class="meg"><span class="nr">${mitt + 1}</span><span class="nv">${esc(TL.liste[mitt].navn)}</span><span class="pg">${TL.liste[mitt].poeng.toLocaleString('nb-NO')}</span></li>`;
+  ol.innerHTML = html;
+  if (TL.lagret){ const f = $('tlSkjema'); if (f) f.remove(); const m = $('tlMelding'); if (m){ m.className = 'ok'; m.textContent = mitt >= 0 ? 'Lagret! Du er nummer ' + (mitt + 1) + ' denne uka.' : 'Lagret!'; } }
+}
+function koblListe(){
+  const f = $('tlSkjema');
+  if (f) f.addEventListener('submit', e => { e.preventDefault(); lagrePoeng(); });
+  hentListe();
+}
+
+/* ---------- Skjermer ---------- */
+function legendHTML(list, dim, slutt){
+  return '<div class="legend">' + SCENTS.map((s, i) => `<div class="${dim && !list.includes(s) ? 'av' : ''}"><canvas data-i="${i}" width="92" height="92"></canvas>${s.navn}${slutt && s.k === 'casks' ? '' : '<small>' + s.ting + '</small>'}</div>`).join('') + '</div>';
+}
+function paintMedIcon(){ const c = document.getElementById('medIcon'); if (!c) return; const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.setTransform(c.width, 0, 0, c.height, c.width / 2, c.height / 2); drawMedal(g); }
+function paintLegend(){
+  paintMedIcon();
+  document.querySelectorAll('.legend canvas').forEach(c => { const g = c.getContext('2d'), s = SCENTS[+c.dataset.i]; g.setTransform(c.width, 0, 0, c.height, c.width / 2, c.height / 2); drawToken(g, s); });
+}
+function showToppliste(){
+  $('card').classList.remove('bred');
+  $('card').innerHTML = `<h1>Graabein-galoppen</h1>${jul ? '<div class="under">Juleutgave</div>' : ''}${listeHTML(false)}
+    <div class="knapper"><button class="sek" id="tlTilbake">Tilbake</button><button class="pri" id="startBtn2">Start</button></div>`;
+  $('tlTilbake').onclick = showMenu;
+  $('startBtn2').onclick = () => { audioInit(); goFull(); startGame(); };
+  koblListe();
+}
+function showMenu(){
+  $('card').classList.remove('bred');
+  $('card').innerHTML = `<h1>Graabein-galoppen</h1>${jul ? '<div class="under">Juleutgave</div>' : ''}
+    ${legendHTML(SCENTS, false)}
+    ${TESTMODUS ? '<p class="velg">Prøv tema: <button data-t="jul">Jul</button><button data-t="vanlig">Vanlig</button></p>' : ''}
+    <div class="knapper"><button class="pri" id="startBtn">Start</button><button class="sek" id="tlBtn">Toppliste</button><button class="lydknapp" aria-label="Slå av lyden" title="Lyd på"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M2 7h3l4-3.5v11L5 11H2z" fill="#fff"/><path class="b" d="M12 6.5a3.5 3.5 0 0 1 0 5M14.5 4a7 7 0 0 1 0 10"/><path class="x" d="M12 6.5l4.5 5M16.5 6.5l-4.5 5"/></svg></button></div>`;
+  paintLegend();
+  $('startBtn').onclick = () => { audioInit(); goFull(); startGame(); };
+  $('tlBtn').onclick = showToppliste;
+  const velg = () => document.querySelectorAll('.velg button').forEach(b => b.classList.toggle('på', b.dataset.m ? b.dataset.m === MAN_STYLE : (b.dataset.t === 'jul') === jul));
+  document.querySelectorAll('.velg button').forEach(b => b.onclick = () => { if (b.dataset.t){ setTema(b.dataset.t); showMenu(); return; } MAN_STYLE = b.dataset.m; velg(); }); velg();
+  paintSound();
+  $('ov').classList.add('on'); document.body.classList.add('meny');
+}
+function startGame(){
+  startedAt = performance.now(); SND.tick = 0; TL.lagret = false; TL.minId = null; startPats = 0;
+  st = 'play'; time = 0; score = 0; mult = 1; done = 0; learned = []; wrongs = 0; got = 0;
+  items = []; parts = []; floats = []; flyers = []; noTarget = 0; lastPat = '';
+  jumpH = 0; jumpV = 0; onGround = true; buffer = 0; airBlend = 0; hurt = 0; slideT = 0; slideBlend = 0; slideQueued = false;
+  medal = false; boost = 0; flashT = 0; medals = 0; nextMedalAt = 8 + Math.random() * 4; $('mult').classList.remove('gull');
+  crashT = 0; crashes = 0;
+  extra = 0; catches = 0; manDown = []; plusFly = []; uiParts = []; visExtra = 0; visTarget = 0; gifts = [];
+  $('klokke').classList.remove('gul', 'rod', 'pluss'); stoneType = Math.floor(Math.random() * STONE_TYPES.length); resetMan();
+  medalCount = 0; ultra = 0; ultraBlend = 0; ultraStars = 0; ultras = 0; lossT = 0; fallers = []; slotMode = ''; renderMed();
+  lastLand = D + 12; target = null;
+  setTarget(SCENTS[Math.floor(Math.random() * SCENTS.length)]);
+  $('ov').classList.remove('on'); $('med').classList.remove('hidden'); document.body.classList.remove('meny');
+  callout('Dra opp = hopp · Dra ned = skli', 'Hopp over steinene', '#fff');
+  musicStart();
+  bigBanner(target, null, 0);
+  lastHud = '';
+}
+function endGame(){
+  play('end'); musicStop(1.4); plusFly = []; uiParts = [];
+  st = 'end'; items = []; flyers = []; if (medal) loseMedal();
+  $('call').classList.add('off'); callTimer = 0; $('big').classList.remove('vis');
+  $('med').classList.add('hidden'); ultra = 0; ultraBlend = 0;
+  $('card').classList.add('bred');
+  $('card').innerHTML = `<h1>Graabein-galoppen</h1>
+    <p class="poeng">Du fikk <b>${score.toLocaleString('nb-NO')}</b> poeng</p>
+    <div class="slutt"><div class="v">${legendHTML(SCENTS, false, true)}
+    <img class="logo" src="${LOGO.src}" alt="Graabein">${jul ? '<p class="godjul">God jul fra Graabein</p>' : ''}
+    <div class="knapper"><button class="pri" id="againBtn">Spill igjen</button>${jul ? '<a class="knapp" href="https://www.graabein-skjegg.no/julegave">Finn julegaven</a>' : ''}<button class="lydknapp" aria-label="Slå av lyden" title="Lyd på"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M2 7h3l4-3.5v11L5 11H2z" fill="#fff"/><path class="b" d="M12 6.5a3.5 3.5 0 0 1 0 5M14.5 4a7 7 0 0 1 0 10"/><path class="x" d="M12 6.5l4.5 5M16.5 6.5l-4.5 5"/></svg></button></div></div>
+    <div class="h">${listeHTML(true)}</div></div>`;
+  paintLegend();
+  $('againBtn').onclick = () => { audioInit(); goFull(); startGame(); };
+  paintSound(); koblListe();
+  $('ov').classList.add('on'); document.body.classList.add('meny');
+}
+
+/* ---------- Fullskjerm ---------- */
+const docEl = document.documentElement;
+const canFull = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled) && !!(docEl.requestFullscreen || docEl.webkitRequestFullscreen);
+if (!canFull) $('fs').hidden = true;
+function isFull(){ return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+function goFull(){
+  if (!canFull || isFull()) return;
+  try {
+    const r = (docEl.requestFullscreen || docEl.webkitRequestFullscreen).call(docEl, {navigationUI: 'hide'});
+    const lock = () => { try { const o = screen.orientation; if (o && o.lock) o.lock('landscape').catch(() => {}); } catch (e) {} };
+    if (r && r.then) r.then(lock, () => {}); else lock();
+  } catch (e) {}
+}
+$('fs').addEventListener('click', e => {
+  e.stopPropagation();
+  if (isFull()){ try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (er) {} }
+  else goFull();
+});
+
+/* ---------- Styring ---------- */
+let touch = null;
+cv.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  touch = {id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), done: false};
+  try { cv.setPointerCapture(e.pointerId); } catch (er) {}
+});
+cv.addEventListener('pointermove', e => {
+  if (!touch || touch.done || e.pointerId !== touch.id) return;
+  const dy = e.clientY - touch.y, lim = Math.max(16, H * 0.045);
+  if (dy < -lim){ touch.done = true; doJump(); }
+  else if (dy > lim){ touch.done = true; touch.hold = true; doSlide(); }
+});
+cv.addEventListener('pointerup', e => {
+  if (touch && !touch.done && e.pointerId === touch.id && performance.now() - touch.t < 350) doJump();
+  touch = null;
+});
+cv.addEventListener('pointercancel', () => { touch = null; });
+window.addEventListener('keydown', e => {
+  if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+  if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w'){ e.preventDefault(); doJump(); }
+  if (e.key === 'ArrowDown' || e.key === 's'){ e.preventDefault(); doSlide(); }
+});
+window.addEventListener('resize', resize);
+document.addEventListener('fullscreenchange', resize);
+window.onerror = m => { callout('Feil i spillet', String(m), '#ff6a3d'); };
+
+LOGO.onload = () => { makeSprites(); paintMedIcon(); };
+LOGO.src = 'data:image/png;base64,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';
+setTema(TEMA);
+resize();
+camOff = 0.08 * H / U; camY = gY(D) + camOff; wAng = Math.atan(gSlope(D)) * TILT;
+showMenu();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
