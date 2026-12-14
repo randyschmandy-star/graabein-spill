@@ -51,17 +51,37 @@ body.meny #hud .blk,body.meny #mal{opacity:0}
 .card .knapper{display:flex;justify-content:center;gap:10px}
 .card button.sek{background:transparent;color:var(--or)}
 .card.bred{max-width:920px}
+.card p.landskap{display:flex;align-items:center;justify-content:center;gap:8px;margin:4px auto 12px;font-family:Montserrat,system-ui,sans-serif;font-weight:700;font-size:14px;color:#e4e5e7}
+.intro{max-width:520px;margin:0 auto;padding:8px 6px 4px;cursor:pointer}
+.card .intro p{font-family:Montserrat,system-ui,sans-serif;font-weight:800;font-size:clamp(20px,3.4vw,28px);line-height:1.25;margin:10px 0 18px}
+.intro .finger{display:block;margin:0 auto}
+.intro .finger .tupp{animation:fingerOppNed 1.6s ease-in-out infinite}
+@keyframes fingerOppNed{0%,100%{transform:translateY(-13px)}50%{transform:translateY(13px)}}
+.introbar{height:4px;background:rgba(255,255,255,.18);border-radius:2px;overflow:hidden;max-width:300px;margin:0 auto}
+.introbar i{display:block;height:100%;width:100%;background:var(--or);transform-origin:0 50%;animation:introFyll var(--introtid) linear forwards}
+@keyframes introFyll{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+#lukkfs{position:fixed;top:calc(50px + var(--st));right:calc(14px + var(--sr));z-index:7;max-width:230px;display:flex;align-items:flex-start;gap:6px;margin:0;font-family:Montserrat,system-ui,sans-serif;font-weight:700;font-size:13px;line-height:1.3;text-align:right;color:#fff;text-shadow:0 1px 4px #000;opacity:0;visibility:hidden;transition:opacity .3s;pointer-events:none}
+#lukkfs.vis{opacity:1;visibility:visible}
+#lukkfs svg{flex:none;margin-top:-4px}
+.slutt .h{align-self:stretch;display:flex}
+.skjermbilde{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 12px;background:rgba(10,10,10,.6);border:1px solid rgba(255,255,255,.2);border-radius:2px}
+.card .skjermbilde p{margin:0;font-family:Montserrat,system-ui,sans-serif;font-weight:800;font-size:17px;line-height:1.2;color:var(--or)}
 .card.bred h1{font-size:clamp(22px,4vw,34px)}
 .card.bred p.poeng{margin:0 auto 8px}
 .card.bred p.poeng b{font-size:34px}
 .slutt .tl li{padding:1px 4px}
-.slutt{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start;margin-bottom:10px}
-.slutt .legend{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 6px;margin:2px 0 8px}
-.slutt .legend div{width:auto}
-.slutt img.logo{height:50px;margin-bottom:6px}
+.sluttdufter .legend{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px 8px;margin:8px 0 12px}
+.sluttdufter .legend div{width:auto;font-size:14px}
+.sluttdufter .legend canvas{width:72px;height:72px;margin-bottom:5px}
+.sluttdufter .legend small{font-size:13px}
+@media (max-width:560px){.sluttdufter .legend{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.slutt{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:stretch;margin-bottom:6px}
+.slutt .v{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.slutt img.logo{height:50px;margin-bottom:8px}
 .slutt p.godjul{margin:0 auto 10px;font-size:15px}
 .slutt .knapper{flex-wrap:wrap}
 @media (max-width:640px){.slutt{grid-template-columns:minmax(0,1fr)}}
+@media (max-height:345px){.card .slutt img.logo{display:none}.card .slutt p.godjul{margin-top:4px}}
 .tl{max-width:420px;margin:6px auto 12px;background:rgba(10,10,10,.6);border:1px solid rgba(255,255,255,.2);border-radius:2px;padding:10px 12px;text-align:left}
 .slutt .tl{margin:4px 0 0}
 .tl-hode b{display:block;font-family:Montserrat,system-ui,sans-serif;font-weight:800;text-transform:uppercase;font-size:15px;letter-spacing:1px;color:var(--or)}
@@ -88,21 +108,29 @@ body.meny #hud .blk,body.meny #mal{opacity:0}
 .card p.velg button.på{background:var(--or);color:#000;border-color:var(--or)}
 .card .lydknapp{width:40px;height:40px;padding:0;background:transparent;border:1px solid rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center}
 #fs[hidden]{display:none}
-#klokke{--ks:.85;position:fixed;top:calc(6px + var(--st));left:50%;transform:translateX(-50%) scale(var(--ks));transform-origin:50% 0;z-index:3;pointer-events:none;text-align:center;font-family:Montserrat,system-ui,sans-serif;padding:0 12px;min-width:124px;transition:opacity .3s}
+#tidboks{--ks:.85;position:fixed;top:calc(6px + var(--st));left:50%;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:4px;transition:opacity .3s}
+#klokke{position:relative;zoom:var(--ks);transform-origin:50% 0;pointer-events:none;text-align:center;font-family:Montserrat,system-ui,sans-serif;padding:0 8px;min-width:118px}
+.tidknapp{pointer-events:auto;width:38px;height:38px;padding:0;margin-top:10px;background:rgba(10,10,10,.55);border:1px solid rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;flex:none}
+.tidknapp.stor{width:54px;height:54px;margin:4px 4px 0;display:none}
+#playBtn{background:var(--or);border-color:var(--or)}
+#tidboks.pause #klokke,#tidboks.pause #pauseBtn{display:none}
+#tidboks.pause .tidknapp.stor{display:flex}
+body.pauset canvas#game{filter:brightness(.5)}
+@media (hover:hover){.tidknapp:hover{border-color:var(--or)}#playBtn:hover{background:#ff8a2e}}
 #klokke span{display:block;font-size:10px;font-weight:500;letter-spacing:3px;text-transform:uppercase;color:#e4e5e7;text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.6)}
 #klokke b{display:block;font-size:46px;font-weight:800;line-height:1;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 2px 3px rgba(0,0,0,.85),0 0 10px rgba(0,0,0,.6);transition:color .3s}
 #klokke.gul b{color:#ffd23f}
 #klokke.rod{animation:klokkeRod 1s ease-in-out infinite}
 #klokke.rod b{color:#ff4b3a}
-@keyframes klokkeRod{0%,100%{transform:translateX(-50%) scale(var(--ks))}50%{transform:translateX(-50%) scale(calc(var(--ks) * 1.1))}}
+@keyframes klokkeRod{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
 #klokke.pluss{animation:klokkePluss 1s ease}
 #klokke.pluss b{color:#f2c14e;text-shadow:0 2px 3px rgba(0,0,0,.85),0 0 18px rgba(242,193,78,.9)}
-@keyframes klokkePluss{0%{transform:translateX(-50%) scale(var(--ks))}25%{transform:translateX(-50%) scale(calc(var(--ks) * 1.3))}100%{transform:translateX(-50%) scale(var(--ks))}}
+@keyframes klokkePluss{0%{transform:scale(1)}25%{transform:scale(1.3)}100%{transform:scale(1)}}
 #klokke i{position:absolute;left:50%;top:100%;margin-top:6px;font-style:normal;font-weight:800;font-size:20px;color:#f2c14e;white-space:nowrap;opacity:0;transform:translateX(-50%);text-shadow:0 2px 6px rgba(0,0,0,.85)}
 #klokke.pluss i{animation:plussTekst 1.6s ease forwards}
 @keyframes plussTekst{0%{opacity:0;transform:translate(-50%,-8px) scale(.7)}18%{opacity:1;transform:translate(-50%,0) scale(1.1)}30%{transform:translate(-50%,0) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,6px)}}
-body.meny #klokke{opacity:0}
-@media (max-width:740px){#klokke{--ks:.7;left:43%}}
+body.meny #tidboks{opacity:0;visibility:hidden}
+@media (max-width:740px){#tidboks{--ks:.7;left:43%}.tidknapp{width:34px;height:34px;margin-top:8px}}
 #call{position:fixed;top:calc(74px + var(--st));left:50%;transform:translateX(-50%) scale(.85);transform-origin:50% 0;max-width:44vw;text-align:center;z-index:3;pointer-events:none;transition:opacity .35s}
 #call.off{opacity:0}
 #call .n{font-family:Montserrat,system-ui,sans-serif;font-weight:800;font-size:19px;text-transform:uppercase;letter-spacing:1px;text-shadow:0 2px 6px rgba(0,0,0,.8);white-space:nowrap}
@@ -115,7 +143,7 @@ body.meny #klokke{opacity:0}
   <div id="mal"><canvas id="malIcon" width="96" height="96"></canvas><div class="mt"><span>Samle</span><b id="malNavn"></b><i id="malCnt"></i><div class="bar"><i id="malBar"></i></div></div></div>
   <div class="knp"><button class="lydknapp" aria-label="Slå av lyden" title="Lyd på"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M2 7h3l4-3.5v11L5 11H2z" fill="#fff"/><path class="b" d="M12 6.5a3.5 3.5 0 0 1 0 5M14.5 4a7 7 0 0 1 0 10"/><path class="x" d="M12 6.5l4.5 5M16.5 6.5l-4.5 5"/></svg></button><button id="fs" aria-label="Fullskjerm" title="Fullskjerm"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#fff" stroke-width="2"><path d="M1 6V1h5M12 1h5v5M17 12v5h-5M6 17H1v-5"/></svg></button></div>
 </div>
-<div id="klokke"><span>Tid</span><b id="time">1:30</b><i>+10 sekunder</i></div>
+<div id="tidboks"><div id="klokke"><span>Tid</span><b id="time">1:30</b><i>+10 sekunder</i></div><button id="pauseBtn" class="tidknapp" aria-label="Pause" title="Pause"><svg width="16" height="16" viewBox="0 0 16 16" fill="#fff"><rect x="3" y="2" width="3.6" height="12" rx="1"/><rect x="9.4" y="2" width="3.6" height="12" rx="1"/></svg></button><button id="playBtn" class="tidknapp stor" aria-label="Fortsett" title="Fortsett"><svg width="24" height="24" viewBox="0 0 24 24" fill="#000"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.4-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg></button><button id="restartBtn" class="tidknapp stor" aria-label="Start på nytt" title="Start på nytt"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button></div>
 <div id="call" class="off"><div class="n"></div><div class="d"></div></div>
 
 <style>
@@ -175,6 +203,7 @@ body.jul #med.ultra{animation-name:julKant}
 .card p.med b{color:#f2c14e}
 </style>
 <div id="ov" class="on"><div class="card" id="card"></div></div>
+<p id="lukkfs">Lukk fullskjerm ved å bruke ikonet oppe til høyre.<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#e7721b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14L14 4M7 4h7v7"/></svg></p>
 
 <script>
 'use strict';
@@ -1811,8 +1840,9 @@ function setSound(on){
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.lydknapp'); if (b){ e.stopPropagation(); setSound(!SND.on); } });
 window.addEventListener('keydown', e => { if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return; if (e.key === 'm' || e.key === 'M') setSound(!SND.on); });
 document.addEventListener('visibilitychange', () => {
+  if (document.hidden && st === 'play' && !paused) setPause(true);   // bytter man fane eller app, settes spillet på pause
   if (!SND.ctx) return;
-  if (document.hidden) SND.ctx.suspend().catch(() => {}); else SND.ctx.resume().catch(() => {});
+  if (document.hidden) SND.ctx.suspend().catch(() => {}); else if (!paused) SND.ctx.resume().catch(() => {});
 });
 
 /* Byggeklosser for effektene */
@@ -1980,7 +2010,7 @@ function hitWrong(it){
   badObj(); renderObj();
 }
 function crash(it){
-  crashT = CRASH_T; crashes++; mult = 1;
+  crashT = CRASH_T; crashes++; const multFor = mult; mult = Math.max(1, mult - 1);   // Runar 14.12: ett hakk ned, ikke helt til x1
   const hadMedal = medal;
   play(hadMedal ? 'crashLost' : 'crash');
   if (medal){ loseMedal(); lossT = 1; fallers.push({x: WX, y: sy(gY(D)) - U * 1.2, vx: -U * 1.5, vy: -U * 5, rot: 0, t: 0}); }
@@ -1990,8 +2020,9 @@ function crash(it){
   // ingen feil eller steiner rett etter krasjet, så man rekker å komme seg
   const reach = D + speedNow() * (CRASH_T + 0.8);
   for (const o of items) if (!o.taken && o.w > D - 0.5 && o.w < reach && (o.s === STONE || (o.s !== target && o.s !== MEDAL && o.s !== STAR))){ o.taken = true; burst(o.w, gY(o.w) - o.h, o.s.lys, 4, 2); }
-  if (hadMedal) banner('Krasj i steinen', '#ff6a3d', 'Medaljen er tapt', '#ff4d3a', 'Multiplikatoren er tilbake på x1', lostMedalIcon, 1800);
-  else callout('Krasj!', 'Multiplikatoren er tilbake på x1', '#ff6a3d');
+  const multTekst = multFor > 1 ? 'Multiplikatoren går ned til x' + mult : 'Multiplikatoren er x1';
+  if (hadMedal) banner('Krasj i steinen', '#ff6a3d', 'Medaljen er tapt', '#ff4d3a', multTekst, lostMedalIcon, 1800);
+  else callout('Krasj!', multTekst, '#ff6a3d');
 }
 function doSlide(){
   if (st !== 'play' || crashT > 0) return;
@@ -2176,6 +2207,9 @@ function loop(now){
 }
 
 /* ---------- Ukas toppliste ---------- */
+/* Runar 14.12: «I stedet for et scoreboard så lar vi det stå "Ta et screenshot da vel!"». Topplisten er slått av med TOPPLISTE = false.
+   Da hentes og lagres ingenting. Sett den til true for å slå den på igjen; Firebase-prosjektet og reglene står urørt. */
+const TOPPLISTE = false;
 /* Lagres i Firebase-prosjektet «graabein-spill» (Firestore i Stockholm, gratisplanen), samlingen «poeng».
    Hver poengsum får ukenummer og tidspunkt. Listen viser bare denne uka, så den nullstilles av seg selv
    natt til mandag (søndag kl. 24.00 norsk tid). Ingen e-post eller annet enn navnet lagres.
@@ -2290,7 +2324,7 @@ function koblListe(){
 
 /* ---------- Skjermer ---------- */
 function legendHTML(list, dim, slutt){
-  return '<div class="legend">' + SCENTS.map((s, i) => `<div class="${dim && !list.includes(s) ? 'av' : ''}"><canvas data-i="${i}" width="92" height="92"></canvas>${s.navn}${slutt && s.k === 'casks' ? '' : '<small>' + s.ting + '</small>'}</div>`).join('') + '</div>';
+  return '<div class="legend">' + SCENTS.map((s, i) => `<div class="${dim && !list.includes(s) ? 'av' : ''}"><canvas data-i="${i}" width="${slutt ? 144 : 92}" height="${slutt ? 144 : 92}"></canvas>${s.navn}<small>${s.ting}</small></div>`).join('') + '</div>';
 }
 function paintMedIcon(){ const c = document.getElementById('medIcon'); if (!c) return; const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.setTransform(c.width, 0, 0, c.height, c.width / 2, c.height / 2); drawMedal(g); }
 function paintLegend(){
@@ -2302,7 +2336,7 @@ function showToppliste(){
   $('card').innerHTML = `<h1>Graabein-galoppen</h1>${jul ? '<div class="under">Juleutgave</div>' : ''}${listeHTML(false)}
     <div class="knapper"><button class="sek" id="tlTilbake">Tilbake</button><button class="pri" id="startBtn2">Start</button></div>`;
   $('tlTilbake').onclick = showMenu;
-  $('startBtn2').onclick = () => { audioInit(); goFull(); startGame(); };
+  $('startBtn2').onclick = () => { audioInit(); goFull(); showIntro(); };
   koblListe();
 }
 function showMenu(){
@@ -2310,16 +2344,33 @@ function showMenu(){
   $('card').innerHTML = `<h1>Graabein-galoppen</h1>${jul ? '<div class="under">Juleutgave</div>' : ''}
     ${legendHTML(SCENTS, false)}
     ${TESTMODUS ? '<p class="velg">Prøv tema: <button data-t="jul">Jul</button><button data-t="vanlig">Vanlig</button></p>' : ''}
-    <div class="knapper"><button class="pri" id="startBtn">Start</button><button class="sek" id="tlBtn">Toppliste</button><button class="lydknapp" aria-label="Slå av lyden" title="Lyd på"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M2 7h3l4-3.5v11L5 11H2z" fill="#fff"/><path class="b" d="M12 6.5a3.5 3.5 0 0 1 0 5M14.5 4a7 7 0 0 1 0 10"/><path class="x" d="M12 6.5l4.5 5M16.5 6.5l-4.5 5"/></svg></button></div>`;
+    <p class="landskap"><svg width="26" height="16" viewBox="0 0 26 16" fill="none" stroke="#e4e5e7" stroke-width="1.8"><rect x="1" y="1" width="24" height="14" rx="3"/><path d="M21 5.5v5" stroke-linecap="round"/></svg>Spilles i landskapsmodus</p>
+    <div class="knapper"><button class="pri" id="startBtn">Start</button>${TOPPLISTE ? '<button class="sek" id="tlBtn">Toppliste</button>' : ''}<button class="lydknapp" aria-label="Slå av lyden" title="Lyd på"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M2 7h3l4-3.5v11L5 11H2z" fill="#fff"/><path class="b" d="M12 6.5a3.5 3.5 0 0 1 0 5M14.5 4a7 7 0 0 1 0 10"/><path class="x" d="M12 6.5l4.5 5M16.5 6.5l-4.5 5"/></svg></button></div>`;
   paintLegend();
-  $('startBtn').onclick = () => { audioInit(); goFull(); startGame(); };
-  $('tlBtn').onclick = showToppliste;
+  $('startBtn').onclick = () => { audioInit(); goFull(); showIntro(); };
+  if (TOPPLISTE) $('tlBtn').onclick = showToppliste;
   const velg = () => document.querySelectorAll('.velg button').forEach(b => b.classList.toggle('på', b.dataset.m ? b.dataset.m === MAN_STYLE : (b.dataset.t === 'jul') === jul));
   document.querySelectorAll('.velg button').forEach(b => b.onclick = () => { if (b.dataset.t){ setTema(b.dataset.t); showMenu(); return; } MAN_STYLE = b.dataset.m; velg(); }); velg();
   paintSound();
   $('ov').classList.add('on'); document.body.classList.add('meny');
 }
+/* Kort forklaring etter Start (Runar 14.12). Runden starter av seg selv etter INTRO_MS, eller med et trykk. */
+const INTRO_MS = 4500;
+function showIntro(){
+  $('card').classList.remove('bred');
+  $('card').innerHTML = `<div class="intro" style="--introtid:${INTRO_MS}ms"><svg class="finger" width="44" height="74" viewBox="0 0 44 74" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 4v66" stroke="rgba(255,255,255,.3)"/><path d="M13 12l9-9 9 9M13 62l9 9 9-9" stroke="#e7721b"/><circle class="tupp" cx="22" cy="37" r="9" fill="#fff" stroke="none"/></svg>
+    <p>Skyv fingeren opp og ned for å hoppe og dukke, og fang de riktige ingrediensene.</p><div class="introbar"><i></i></div></div>`;
+  let ferdig = false;
+  /* Chrome på Android viser sin egen melding om hvordan man går ut av fullskjerm. Den kan ikke endres,
+     så spillet viser Runars tekst ved fullskjermikonet mens forklaringen står (bare når spillet er i fullskjerm). */
+  const lukk = () => $('lukkfs').classList.toggle('vis', !ferdig && isFull());
+  document.addEventListener('fullscreenchange', lukk); setTimeout(lukk, 350);
+  const go = () => { if (ferdig) return; ferdig = true; clearTimeout(tm); $('ov').onclick = null; document.removeEventListener('fullscreenchange', lukk); lukk(); startGame(); };
+  const tm = setTimeout(go, INTRO_MS);
+  setTimeout(() => { if (!ferdig) $('ov').onclick = go; }, 600);   // ikke samme trykk som Start-knappen
+}
 function startGame(){
+  paused = false; $('tidboks').classList.remove('pause'); document.body.classList.remove('pauset');
   startedAt = performance.now(); SND.tick = 0; TL.lagret = false; TL.minId = null; startPats = 0;
   st = 'play'; time = 0; score = 0; mult = 1; done = 0; learned = []; wrongs = 0; got = 0;
   items = []; parts = []; floats = []; flyers = []; noTarget = 0; lastPat = '';
@@ -2332,7 +2383,7 @@ function startGame(){
   lastLand = D + 12; target = null;
   setTarget(SCENTS[Math.floor(Math.random() * SCENTS.length)]);
   $('ov').classList.remove('on'); $('med').classList.remove('hidden'); document.body.classList.remove('meny');
-  callout('Dra opp = hopp · Dra ned = skli', 'Hopp over steinene', '#fff');
+  callout('Hopp over steinene', 'Skyv opp = hopp · Skyv ned = dukk', '#fff');
   musicStart();
   bigBanner(target, null, 0);
   lastHud = '';
@@ -2345,13 +2396,13 @@ function endGame(){
   $('card').classList.add('bred');
   $('card').innerHTML = `<h1>Graabein-galoppen</h1>
     <p class="poeng">Du fikk <b>${score.toLocaleString('nb-NO')}</b> poeng</p>
-    <div class="slutt"><div class="v">${legendHTML(SCENTS, false, true)}
-    <img class="logo" src="${LOGO.src}" alt="Graabein">${jul ? '<p class="godjul">God jul fra Graabein</p>' : ''}
-    <div class="knapper"><button class="pri" id="againBtn">Spill igjen</button>${jul ? '<a class="knapp" href="https://www.graabein-skjegg.no/julegave">Finn julegaven</a>' : ''}<button class="lydknapp" aria-label="Slå av lyden" title="Lyd på"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M2 7h3l4-3.5v11L5 11H2z" fill="#fff"/><path class="b" d="M12 6.5a3.5 3.5 0 0 1 0 5M14.5 4a7 7 0 0 1 0 10"/><path class="x" d="M12 6.5l4.5 5M16.5 6.5l-4.5 5"/></svg></button></div></div>
-    <div class="h">${listeHTML(true)}</div></div>`;
+    <div class="sluttdufter">${legendHTML(SCENTS, false, true)}</div>
+    <div class="slutt"><div class="v"><img class="logo" src="${LOGO.src}" alt="Graabein">${jul ? '<p class="godjul">God jul fra Graabein</p>' : ''}
+    <div class="knapper"><button class="pri" id="againBtn">Spill igjen</button>${jul ? '<a class="knapp" href="https://www.graabein-skjegg.no/julegave" target="_top">Finn julegaven</a>' : ''}<button class="lydknapp" aria-label="Slå av lyden" title="Lyd på"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M2 7h3l4-3.5v11L5 11H2z" fill="#fff"/><path class="b" d="M12 6.5a3.5 3.5 0 0 1 0 5M14.5 4a7 7 0 0 1 0 10"/><path class="x" d="M12 6.5l4.5 5M16.5 6.5l-4.5 5"/></svg></button></div></div>
+    <div class="h">${TOPPLISTE ? listeHTML(true) : '<div class="skjermbilde"><svg width="30" height="25" viewBox="0 0 46 38" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"><path d="M4 10h9l4-6h12l4 6h9v24H4z"/><circle cx="23" cy="21" r="8"/></svg><p>Ta et screenshot da vel!</p></div>'}</div></div>`;
   paintLegend();
   $('againBtn').onclick = () => { audioInit(); goFull(); startGame(); };
-  paintSound(); koblListe();
+  paintSound(); if (TOPPLISTE) koblListe();
   $('ov').classList.add('on'); document.body.classList.add('meny');
 }
 
@@ -2378,6 +2429,7 @@ $('fs').addEventListener('click', e => {
 let touch = null;
 cv.addEventListener('pointerdown', e => {
   e.preventDefault();
+  if (paused) return;
   touch = {id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), done: false};
   try { cv.setPointerCapture(e.pointerId); } catch (er) {}
 });
@@ -2394,10 +2446,25 @@ cv.addEventListener('pointerup', e => {
 cv.addEventListener('pointercancel', () => { touch = null; });
 window.addEventListener('keydown', e => {
   if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+  if ((e.key === 'p' || e.key === 'P' || e.key === 'Escape') && st === 'play'){ setPause(!paused); return; }
+  if (paused) return;
   if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w'){ e.preventDefault(); doJump(); }
   if (e.key === 'ArrowDown' || e.key === 's'){ e.preventDefault(); doSlide(); }
 });
 window.addEventListener('resize', resize);
+
+/* ---------- Pause (Runar 14.12) ----------
+   Pauseknappen står ved siden av klokka. Trykkes den, byttes klokka og knappen ut med «fortsett» og «start på nytt». */
+function setPause(p){
+  if (p && st !== 'play') return;
+  paused = p; touch = null;
+  $('tidboks').classList.toggle('pause', p); document.body.classList.toggle('pauset', p);
+  if (SND.ctx){ if (p) SND.ctx.suspend().catch(() => {}); else if (!document.hidden) SND.ctx.resume().catch(() => {}); }
+  if (!p) last = performance.now();
+}
+$('pauseBtn').addEventListener('click', e => { e.stopPropagation(); setPause(true); });
+$('playBtn').addEventListener('click', e => { e.stopPropagation(); setPause(false); });
+$('restartBtn').addEventListener('click', e => { e.stopPropagation(); setPause(false); audioInit(); startGame(); });
 document.addEventListener('fullscreenchange', resize);
 window.onerror = m => { callout('Feil i spillet', String(m), '#ff6a3d'); };
 
